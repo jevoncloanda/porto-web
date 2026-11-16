@@ -6,96 +6,54 @@ function _createMdxContent(props) {
   const _components = {
     h2: "h2",
     p: "p",
+    strong: "strong",
     ...props.components
-  }, {Figure, ReservationFlow, SegmentOccupancy} = _components;
-  if (!Figure) _missingMdxReference("Figure", true);
-  if (!ReservationFlow) _missingMdxReference("ReservationFlow", true);
-  if (!SegmentOccupancy) _missingMdxReference("SegmentOccupancy", true);
+  }, {Callout, PortalActionManagement, PortalIncidentLifecycle, PortalWorkflowMap} = _components;
+  if (!Callout) _missingMdxReference("Callout", true);
+  if (!PortalActionManagement) _missingMdxReference("PortalActionManagement", true);
+  if (!PortalIncidentLifecycle) _missingMdxReference("PortalIncidentLifecycle", true);
+  if (!PortalWorkflowMap) _missingMdxReference("PortalWorkflowMap", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
+    }), "\n", _jsxs(_components.p, {
+      children: ["Portal HSE is a ", _jsx(_components.strong, {
+        children: "team-built"
+      }), " internal platform for connected Health, Safety, and Environment workflows. My contribution covered Incident Reporting, Incident Investigation, HSE Governance, Inspection Reporting, Hazard Reporting, Action Management, and HSE Performance / Insights. Other modules in the wider platform were built by teammates."]
     }), "\n", _jsx(_components.p, {
-      children: "TAYO is a bus-booking application where passengers search scheduled trips, choose boarding and destination stops, and reserve a seat. An operations UI manages routes, buses, trips, and booking status. The engineering challenge is keeping seat availability correct across both route segments and competing requests."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/tayo/segment-selection.webp",
-      alt: "TAYO boarding selection in Jakarta with destination choices in Bandung, Cirebon, and Semarang",
-      caption: "A trip has ordered stops. Passengers reserve a journey between two stops, rather than the entire route. All shown trips and bookings use fictional demo data.",
-      fit: "contain"
+      children: "The engineering story is not a catalogue of forms. It is how source-specific records move through reporting, investigation, follow-up, closure, and analysis without losing their domain rules or ownership."
+    }), "\n", _jsx(PortalWorkflowMap, {}), "\n", _jsx(_components.h2, {
+      children: "Connected Operational Workflows"
+    }), "\n", _jsx(_components.p, {
+      children: "The server-rendered Node.js application uses Express and EJS with MySQL persistence and Redis-backed sessions. Operational modules own their workflows and transactional writes; supporting services provide uploads, notifications, exports, reminders, and Chart.js reporting."
+    }), "\n", _jsx(_components.p, {
+      children: "Action Management is the cross-module integration point. It presents a common operational view over incident investigation actions, negative inspection findings, hazard follow-ups, and manually created actions. The shared view normalizes source, document reference, action, PIC, due date, and status while updates return to the originating record."
     }), "\n", _jsx(_components.h2, {
-      children: "A Seat Belongs to a Segment"
+      children: "Incident & Investigation Lifecycle"
     }), "\n", _jsx(_components.p, {
-      children: "A single occupied flag would waste capacity: a passenger getting off in Bandung should not prevent another from using that seat onward to Semarang. TAYO compares ordered stop intervals. Adjacent journeys are valid; intervals that share any stretch of the route conflict. Pending and confirmed bookings both occupy inventory; cancelled bookings do not."
-    }), "\n", _jsx(SegmentOccupancy, {
-      title: "Seat A1 can serve two adjacent journeys on the same trip.",
-      stops: ["Jakarta", "Bandung", "Cirebon", "Semarang"],
-      journeys: [{
-        label: "Passenger A · seat A1",
-        from: 0,
-        to: 1,
-        outcome: "Valid booking"
-      }, {
-        label: "Passenger B · seat A1",
-        from: 1,
-        to: 3,
-        outcome: "Valid adjacent reuse"
-      }, {
-        label: "Another request · seat A1",
-        from: 0,
-        to: 2,
-        outcome: "Rejected: overlaps",
-        conflict: true
-      }]
-    }), "\n", _jsx(_components.p, {
-      children: "The same overlap rule applies to active holds. A seat must also belong to the trip's bus, both stops must belong to its route, and the destination must follow the boarding stop. Availability shown in the browser is a snapshot; the write path validates the current database state again."
+      children: "Saving an incident also creates its linked investigation record. Status is derived from investigation completeness, then progresses through classification-based approvals and an explicit close action."
+    }), "\n", _jsx(PortalIncidentLifecycle, {}), "\n", _jsx(_components.p, {
+      children: "HIPO incidents use the major approval level; near misses use the minor level. Approval access follows configured role and department requirements. Incident notification remains a separate concern, so authorized send—or an explicit decision not to send—does not masquerade as a lifecycle gate."
     }), "\n", _jsx(_components.h2, {
-      children: "The Database Makes the Decision"
+      children: "Centralized Action Management"
+    }), "\n", _jsx(PortalActionManagement, {}), "\n", _jsx(_components.p, {
+      children: "The shared action list is a union-shaped read model, not a second copy of every source record. Source-discriminated updates change due dates and statuses in the relevant incident action, inspection finding, hazard report, or standalone action. Users can navigate back to the origin, add completion evidence and notes, and review status history."
     }), "\n", _jsx(_components.p, {
-      children: "Two passengers can see the same available seat before either submits a request. Checking availability and then inserting separately would leave a race. TAYO's Go/Gin API delegates to services and repositories; the repository makes the occupancy decision inside a PostgreSQL transaction."
-    }), "\n", _jsx(ReservationFlow, {
-      title: "Competing requests for the same trip and seat are serialized before checking occupancy.",
-      steps: [{
-        title: "Two passengers · Go API",
-        detail: "Validate the request and derive user identity from the authenticated session."
-      }, {
-        title: "Shared PostgreSQL advisory lock",
-        detail: "Every hold or booking claim acquires the transaction-scoped lock for its trip and seat. A competing claim waits."
-      }, {
-        title: "Validate segment + current occupancy",
-        detail: "Check route order, bus membership, pending or confirmed bookings, and unexpired holds for overlap."
-      }, {
-        title: "Commit one decision",
-        detail: "Create a hold or booking when available; reject an overlapping claim. Hold conversion, booking, and retry mapping commit together."
-      }]
-    }), "\n", _jsx(_components.p, {
-      children: "The lock is deliberately scoped to the physical seat on a trip, even when requests concern different segments. This keeps one occupancy decision understandable at the cost of serializing those requests. It relies on every inventory-changing path using the same locking rule, including admin reconfirmation."
-    }), "\n", _jsx(_components.p, {
-      children: "Booking creation also takes a user-scoped idempotency lock before the seat lock. A retry with the same key and payload returns the original booking instead of allocating again; reusing the key for a different payload is rejected. The frontend retains the confirmation key for the current hold while retrying."
+      children: "Open items past their due date display as overdue. A scheduled reminder selects non-closed items that are approaching or past due and notifies the assigned PIC when an email is available. Completing an action updates its source row; it does not automatically close a parent incident."
     }), "\n", _jsx(_components.h2, {
-      children: "A Hold Is Temporary, a Booking Is Durable"
+      children: "Governance & Insights"
     }), "\n", _jsx(_components.p, {
-      children: "Selecting a seat creates a temporary hold for the chosen segment. PostgreSQL assigns its expiry and returns server time; the browser countdown is feedback, not the authority for reservation validity. The default hold lasts five minutes."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/tayo/seat-hold.webp",
-      alt: "TAYO route segment and seat map showing selected seat C2, a five-minute hold countdown, and Confirm booking",
-      caption: "The selected seat is protected during confirmation. Other passengers cannot claim an overlapping segment while this hold remains active.",
-      fit: "contain"
+      children: "HSE Governance manages controlled-document metadata, uploads, sequential review and approval, revision requests, publication, and obsolescence. It remains separate from Action Management because no verified integration between those workflows exists."
     }), "\n", _jsx(_components.p, {
-      children: "Confirmation checks ownership, status, expiry, and occupancy under the seat lock, then creates a pending booking and marks the hold converted in the same transaction. Confirming a hold does not mean payment or admin approval: admins separately confirm or cancel bookings."
-    }), "\n", _jsx(_components.p, {
-      children: "Expired holds stop blocking inventory through database-time filtering, without waiting for a cleanup job. The UI clears the selection, refreshes availability, and asks the passenger to choose again. Released holds also free inventory; stale or competing requests receive explicit recovery messages."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/tayo/booking-detail.webp",
-      alt: "Successful TAYO demo booking for seat C2 from Jakarta to Semarang, showing pending status, departure, arrival, and price",
-      caption: "A successful hold conversion creates one durable pending booking. The receipt distinguishes that state from later admin confirmation.",
-      fit: "contain"
+      children: "HSE Performance / Insights is the analytical read side. Live database queries aggregate current incident, governance, inspection, hazard, and action records into module-specific counts and distributions, including investigation status and overdue work. The wider team-built dashboard also contains analytical areas outside my contribution; those are not presented here as my implementation."
     }), "\n", _jsx(_components.h2, {
-      children: "Proof & Current Scope"
+      children: "Result"
     }), "\n", _jsx(_components.p, {
-      children: "PostgreSQL integration tests cover adjacent reuse, overlapping races, concurrent requests with the same idempotency key, active and expired holds, confirmation races, and expiry boundaries. The backend suite and vet passed locally against an isolated PostgreSQL database during extraction. GitHub Actions is configured to run backend checks with PostgreSQL 17; no remote CI result is claimed."
-    }), "\n", _jsx(_components.p, {
-      children: "Session handling uses HttpOnly cookies, validated JWT access tokens, and rotating refresh tokens stored as SHA-256 digests. Health and database-readiness endpoints, request IDs, and structured request logs support runtime diagnosis. These support the booking flow without replacing its transaction-level correctness checks."
-    }), "\n", _jsx(_components.p, {
-      children: "TAYO currently demonstrates the reservation workflow in a local environment. Payment and ticket resale are not implemented. The screenshots use the existing fictional operational seed; they do not represent customers, production traffic, or commercial deployment."
+      children: "The result is a production internal platform connecting operational reporting, controlled workflows, follow-up ownership, and management visibility. No approved public impact metrics exist, so this case study does not claim time savings, incident reduction, user counts, or performance gains."
+    }), "\n", _jsx(Callout, {
+      children: _jsx(_components.p, {
+        children: "All records and interface examples shown here are fictional. No production incident, employee, hazard, inspection, corrective action, or company data is published."
+      })
     })]
   });
 }

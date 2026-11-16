@@ -50,12 +50,19 @@ interface FigureProps {
   alt: string;
   caption?: string;
   fit?: "cover" | "contain";
+  width?: number;
+  height?: number;
+  fullSize?: boolean;
 }
 
-export function Figure({ src, alt, caption, fit = "cover" }: FigureProps) {
+export function Figure({ src, alt, caption, fit = "cover", width, height, fullSize = false }: FigureProps) {
+  const hasDimensions = width !== undefined && height !== undefined && width > 0 && height > 0;
   return (
     <figure className="my-10">
-      <div className="relative aspect-16/10 overflow-hidden rounded-card border border-border bg-surface-2">
+      <div
+        className={cn("relative overflow-hidden rounded-card border border-border bg-surface-2", !hasDimensions && "aspect-16/10")}
+        style={hasDimensions ? { aspectRatio: `${width} / ${height}` } : undefined}
+      >
         <Image
           src={src}
           alt={alt}
@@ -64,8 +71,15 @@ export function Figure({ src, alt, caption, fit = "cover" }: FigureProps) {
           className={cn(fit === "contain" ? "object-contain" : "object-cover")}
         />
       </div>
-      {caption ? (
-        <figcaption className="mt-3 text-sm text-subtle">{caption}</figcaption>
+      {caption || fullSize ? (
+        <figcaption className="mt-3 text-sm text-subtle">
+          {caption}
+          {fullSize ? (
+            <a href={src} target="_blank" rel="noreferrer noopener" aria-label={`View full-size image: ${alt} (opens in a new tab)`} className="mt-2 block w-fit text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
+              View full-size image <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          ) : null}
+        </figcaption>
       ) : null}
     </figure>
   );

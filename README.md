@@ -177,6 +177,12 @@ Two extra components are available inside MDX:
 <Callout>Something worth pulling out of the flow of the text.</Callout>
 ```
 
+For screenshots and diagrams with a different aspect ratio, pass their native
+`width` and `height` to `<Figure>` with `fit="contain"`. Add `fullSize` to expose
+an accessible link to the original image in a new tab. Without dimensions, the
+existing 16:10 frame remains the default. Images still use `next/image` for
+responsive optimization; keep the source assets at their original quality.
+
 Professional case studies also use responsive, portfolio-native visuals from
 `src/components/projects/CaseStudyVisuals.tsx`. Their public narrative remains
 in MDX; the components contain only diagram/interface presentation.
@@ -272,8 +278,8 @@ instead of nested cards, to keep the page quiet.
 
 Both are pure CSS, so content is never left invisible when scripting or the animation
 frame loop is unavailable; browsers without support simply render the final state.
-Framer Motion drives the interactive pieces — the mobile menu and the project filter
-transition. Everything respects `prefers-reduced-motion`.
+The project filter reuses `.rise` with stable server/client markup. Framer Motion
+drives the mobile menu. Everything respects `prefers-reduced-motion`.
 
 ### Placeholder images
 

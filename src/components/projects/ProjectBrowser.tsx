@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { useMemo, useState } from "react";
 
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
@@ -18,7 +17,6 @@ interface ProjectBrowserProps {
  * project data is already on the page, so filtering needs no navigation.
  */
 export function ProjectBrowser({ projects }: ProjectBrowserProps) {
-  const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("all");
 
   const filters = useMemo<Filter[]>(() => {
@@ -71,17 +69,10 @@ export function ProjectBrowser({ projects }: ProjectBrowserProps) {
         <p className="py-20 text-center text-muted">
           No projects match this filter yet.
         </p>
-      ) : reduceMotion ? (
-        <ProjectGrid projects={visible} columns={3} className="mt-12" />
       ) : (
-        <motion.div
-          key={filter}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div key={filter} className="rise">
           <ProjectGrid projects={visible} columns={3} className="mt-12" />
-        </motion.div>
+        </div>
       )}
     </div>
   );

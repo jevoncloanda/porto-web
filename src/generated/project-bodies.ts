@@ -5,11 +5,13 @@ import ProjectBody1 from "./project-bodies/project-1";
 import ProjectBody2 from "./project-bodies/project-2";
 import ProjectBody3 from "./project-bodies/project-3";
 import ProjectBody4 from "./project-bodies/project-4";
+import ProjectBody5 from "./project-bodies/project-5";
 
 export const projectBodies: Readonly<Record<string, ComponentType<{ components?: Record<string, unknown> }>>> = {
   "email-migration": ProjectBody0,
   "notification-center": ProjectBody1,
   "padel-price": ProjectBody2,
-  "portal-hse": ProjectBody3,
-  "tayo": ProjectBody4,
+  "parcel-flow": ProjectBody3,
+  "portal-hse": ProjectBody4,
+  "tayo": ProjectBody5,
 };

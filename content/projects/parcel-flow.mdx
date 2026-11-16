@@ -1,0 +1,141 @@
+---
+title: "ParcelFlow"
+subtitle: "A shipment workflow built around recoverable events"
+summary: "A simulated logistics platform with Go services, a transactional outbox, idempotent projections, distributed tracing, and verified local Kubernetes recovery."
+year: 2026
+type: personal
+category: "Distributed Systems"
+featured: true
+featuredOrder: 4
+confidential: false
+placeholder: false
+order: 0
+stack:
+  - "Go"
+  - "Next.js"
+  - "TypeScript"
+  - "PostgreSQL"
+  - "Redpanda"
+  - "OpenTelemetry"
+  - "Prometheus"
+  - "Grafana"
+  - "Jaeger"
+  - "Docker Compose"
+  - "Kubernetes"
+  - "Helm"
+  - "k6"
+cover: /projects/parcel-flow/shipment-overview.png
+coverAlt: "ParcelFlow shipment overview showing eight synthetic shipments, Indonesian routes, service levels, and lifecycle statuses"
+links:
+  github: "https://github.com/jevoncloanda/parcel-flow"
+---
+
+## Overview
+
+ParcelFlow models the operational journey of a parcel: create a shipment, schedule pickup, move it through origin and destination hubs, dispatch it, and record delivery. Users browse shipments, take the next allowed action, and inspect persisted tracking history and simulated notifications.
+
+Its purpose is an engineering one: demonstrate how independent services preserve correct effects when messages repeat, consumers stop, or processes restart. All shipments are synthetic, notifications send no external messages, and deployments and measurements run locally.
+
+## From Creation to Delivery
+
+The creation form collects sender, recipient, route, and service level. Shipment detail then pairs the current authoritative state with the next legal action. A parcel in transit can be received at its destination hub; it cannot jump directly to delivered.
+
+<Figure
+  src="/projects/parcel-flow/shipment-detail.png"
+  alt="Surabaya to Semarang shipment in transit, with Receive at destination hub as the next action, five persisted tracking stages, and a simulated creation notification"
+  caption="Current state comes from Shipment; the timeline comes from Tracking. Accelerated synthetic timestamps demonstrate progression, not real transit duration."
+  width={1440} height={1356} fit="contain" fullSize
+/>
+
+Tracking records all eight lifecycle revisions, ordered by revision rather than wall-clock time. The UI polls the independent projections within a bounded window and never fills in missing history from the current status. Notification records only creation, out-for-delivery, and delivery effects.
+
+<Figure
+  src="/projects/parcel-flow/tracking-timeline.png"
+  alt="Persisted Tracking timeline with all eight stages from Shipment created through Shipment delivered"
+  caption="The focused timeline shows a complete lifecycle without repeating the full shipment page. Delivery is the terminal state."
+  width={910} height={633} fit="contain" fullSize
+/>
+
+## Service Boundaries
+
+Gateway handles HTTP transport without owning business rules or a database. Shipment owns authoritative state and legal transitions. Tracking owns the event-driven historical projection; Notification owns simulated effects. Each data service owns its PostgreSQL database, credentials, and migrations. One local PostgreSQL process hosts these databases, with no cross-service table access.
+
+<Figure
+  src="/projects/parcel-flow/architecture.png"
+  alt="Host Next.js frontend connecting through Gateway to Shipment and its transactional outbox, Redpanda, independent Tracking and Notification databases, and observability tools"
+  caption="Redpanda is the running Kafka-compatible broker. Gateway also routes projection reads to their owning services; the diagram's arrows emphasize the write and event path."
+  width={1600} height={1050} fit="contain" fullSize
+/>
+
+## Commit State and Publication Intent Together
+
+A synchronous call from Shipment to both downstream services would leave partial work when a dependency fails. Instead, each shipment mutation and its serialized outbox event commit in one database transaction. A committed change therefore retains a durable publication intent even while the broker is unavailable.
+
+Three publishers claim eligible rows with `FOR UPDATE SKIP LOCKED`. Later revisions remain ineligible while an earlier revision for the same shipment is unpublished, allowing unrelated shipments to progress concurrently. A publisher marks an event published only after broker acknowledgement.
+
+<Callout>
+  Delivery is at-least-once. A crash after broker acknowledgement but before the database mark can publish the same event ID again. Consumers prevent duplicate business effects; the transport does not promise exactly-once delivery.
+</Callout>
+
+Each consumer inserts the processed event ID and its business effect in the same transaction, then commits its broker offset. A crash after that transaction can replay the event safely. Shipment UUID message keys keep each shipment on one of the topic's three partitions; there is no total order across shipments.
+
+## Concurrency, Retries, and Repair
+
+Creation accepts a persisted idempotency key: the same key and normalized payload replay the original creation response, while a changed payload conflicts. Lifecycle updates use row locking and a required `expectedVersion`, so two requests based on the same revision cannot both advance it.
+
+Consumers try transient effects at most four times with bounded operation timeouts and backoff. Permanent errors or exhausted retries retain original bytes and source coordinates in a service-owned rejection record. The source offset advances only after that evidence is durable and the dead-letter queue publication is acknowledged. Failure to retain either leaves the offset uncommitted.
+
+Tracking rejects revision gaps instead of inventing missing history. An operator must restore the original prerequisite event, wait for it to project, then replay one retained rejection through normal validation and deduplication. Malformed retained payloads are not edited into valid events. This is bounded, operator-driven recovery; broker retention and deduplication-marker retention still constrain replay.
+
+## Follow One Event Across Services
+
+OpenTelemetry carries W3C context through Gateway HTTP, Shipment SQL, the committed outbox, publication, and both consumers. Structured logs retain trace and span IDs. Prometheus metrics use bounded labels rather than shipment IDs; SQL spans omit arguments and contact data.
+
+<Figure
+  src="/projects/parcel-flow/distributed-trace.png"
+  alt="Jaeger trace with 28 spans across Gateway, Shipment, Notification, and Tracking, including SQL transactions and outbox publication"
+  caption="A real four-service creation trace. Tracking and Notification are independent asynchronous branches; queue waiting contributes to the trace duration. They are not synchronous downstream HTTP calls."
+  width={1440} height={1036} fit="contain" fullSize
+/>
+
+<Figure
+  src="/projects/parcel-flow/grafana-paced-load.png"
+  alt="Grafana panels showing HTTP throughput, errors, latency, unpublished outbox, publisher outcomes, and consumer outcomes during paced local traffic"
+  caption="A separate 100-shipment, two-VU, 1,000-operation capture run populates these graphs. This is not the original Phase 7 benchmark. An empty outbox does not prove zero consumer lag; lag is audited separately."
+  width={1440} height={1000} fit="contain" fullSize
+/>
+
+## Measure Throughput and Recovery Separately
+
+A separate Go simulator exercises six controlled scenarios: normal traffic, duplicate publication, stopped Tracking, a real Notification lock/timeout/retry, malformed-event rejection, and revision-gap repair/replay. Failure controls remain operator-side. k6 provides bounded HTTP workloads, followed by event-ID-set audits rather than relying on request success or row counts alone.
+
+<EvidenceCallout
+  value="1,426.26"
+  label="HTTP requests / second"
+  detail="Original Phase 7 mixed workload: 1,000 shipments, 10 virtual users, and 10,000 HTTP operations. P95 HTTP latency was 12.452 ms, with zero unexpected failures."
+/>
+
+The normal run separately counted 1,000 expected pending Tracking 404 responses while projections caught up. All shipments reached delivered at revision eight, with matching sets of 8,000 outbox/Tracking event IDs and 3,000 notification effect IDs.
+
+In the separate stopped-Tracking run, the backlog reached **8,000 events**. After restart, observed recovery took **31.898 seconds**, with no missing or duplicate business effects in the final ID-set audit. The deliberate outage produced **1,000 expected temporary HTTP 502 responses**; zero unexpected failures does not mean uninterrupted availability.
+
+These are local observations on Windows 11 Pro with a Ryzen 5 9600X and approximately 31.1 GiB host RAM; Docker had 12 CPUs and approximately 15.17 GiB RAM. Warm caches, retained development data, full trace sampling, workload shape, and polling affect the results. They do not establish production capacity or internet-facing latency guarantees. See the repository's [verification summary](https://github.com/jevoncloanda/parcel-flow/blob/main/docs/VERIFICATION.md) and [measurement methodology](https://github.com/jevoncloanda/parcel-flow/blob/main/docs/OPERATIONS.md#load-testing).
+
+## Local Kubernetes, Verified Functionally
+
+One Helm chart deploys the Go services, PostgreSQL, Redpanda, and observability tools into kind. Probes separate process liveness from database readiness; graceful termination drains work. Secrets supply credentials, resource budgets bound local usage, and PostgreSQL/Redpanda use retained PVCs. These volumes survive pod replacement, not deletion of the kind cluster.
+
+<Figure
+  src="/projects/parcel-flow/kubernetes-recovery-scaling.png"
+  alt="Recorded Kubernetes CLI evidence showing Tracking pod replacement, 10.577-second convergence, matching 64 event and 24 notification IDs, and two consumers sharing three partitions at zero final lag"
+  caption="A labeled rendering of saved real CLI output. This separate eight-shipment export experiment converged in approximately 10.58 seconds, including polling and audits; it is distinct from the Phase 7 recovery benchmark."
+  width={1600} height={900} fit="contain" fullSize
+/>
+
+Scaling Tracking to two replicas verified that both consumers participated in the existing three-partition group and reached zero final lag. Throughput improvement was not benchmarked. A single node, one broker, replication factor one, and local storage provide no production high-availability guarantee.
+
+## Engineering Lessons and Limits
+
+Correctness depends on the boundaries between commits, publication, effects, and acknowledgements. Exact ID-set audits make recovery claims stronger than a healthy dashboard alone. Measurement also directed publisher improvements toward lower database work and faster convergence, without implying faster API throughput.
+
+The workflow intentionally excludes cancellations, returns, delivery failures, and real courier integrations. APIs lack production authentication; notifications remain simulated. Observability storage is ephemeral, migration and runtime roles are not separated, and retention, backups, and gap repair require operational policies. ParcelFlow demonstrates local distributed-systems behavior, with those limits visible.
