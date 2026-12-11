@@ -10,81 +10,118 @@ function _createMdxContent(props) {
     p: "p",
     strong: "strong",
     ...props.components
-  }, {EvidenceCallout, Figure, NotificationProcessingFlow, TelegramApprovalFlow} = _components;
-  if (!EvidenceCallout) _missingMdxReference("EvidenceCallout", true);
+  }, {Figure, MobileScreenShowcase, NexusApprovalArchitecture} = _components;
   if (!Figure) _missingMdxReference("Figure", true);
-  if (!NotificationProcessingFlow) _missingMdxReference("NotificationProcessingFlow", true);
-  if (!TelegramApprovalFlow) _missingMdxReference("TelegramApprovalFlow", true);
+  if (!MobileScreenShowcase) _missingMdxReference("MobileScreenShowcase", true);
+  if (!NexusApprovalArchitecture) _missingMdxReference("NexusApprovalArchitecture", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
     }), "\n", _jsx(_components.p, {
-      children: "I designed and implemented Notification Center as a shared gateway for internal applications that send Email or Telegram notifications, and later extended it to support interactive Telegram approvals. Calling applications use one validated API boundary; delivery and approval callbacks run asynchronously behind persistent state and queues; operators retain one durable place to inspect outcomes and failures."
-    }), "\n", _jsx(EvidenceCallout, {
-      value: "≈100K",
-      label: "notification events / month",
-      detail: "Operating-volume estimate across baseline Email and Telegram notification events. It is not a count of unique recipients, a guaranteed monthly total, a claim that every event succeeds, or a measure of Telegram approval volume."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/notification-center/production-dashboard.png",
-      alt: "Notification Center production dashboard showing the last 30 days of Email and Telegram activity, including 96,562 sent email notifications, 646 failed email notifications, 95 email validation errors, and 560 Telegram events",
-      caption: "Approved production dashboard over a 30-day range. Failure and validation states remain visible; no production data was fabricated or altered.",
-      fit: "contain"
-    }), "\n", _jsx(_components.h2, {
-      children: "Problem"
-    }), "\n", _jsx(_components.p, {
-      children: "Internal applications needed a common integration boundary for multiple notification channels while preserving a distinction that synchronous integrations often blur: an API request accepted for processing is not yet a successfully delivered message."
-    }), "\n", _jsx(_components.p, {
-      children: "Provider calls can be slow or temporarily fail. Recipient lists and attachments need bounds before delivery, and Telegram requires a verified recipient-to-chat relationship. As internal workflows expanded to support approvals through Telegram, the gateway also needed to capture approver decisions safely in chat without taking over business workflow rules, allowing unauthorized clicks, or forwarding duplicate decisions during retries or double-taps."
-    }), "\n", _jsx(_components.h2, {
-      children: "Architecture"
-    }), "\n", _jsx(NotificationProcessingFlow, {}), "\n", _jsxs(_components.p, {
-      children: ["Accepted Email and Telegram requests return ", _jsx(_components.code, {
-        children: "202 Accepted"
-      }), " only after a traceable record and queue job exist. Separate Email and Telegram workers call their providers and update the same persistent record with the final state. This keeps caller latency independent from provider response time while making the API contract honest."]
-    }), "\n", _jsx(_components.h2, {
-      children: "Interactive Telegram Approvals"
-    }), "\n", _jsx(_components.p, {
-      children: "To let staff act on approval requests directly from Telegram without turning the gateway into a workflow monolith, the integration splits ownership cleanly. Calling applications retain business rules, approver eligibility, and final workflow state. The gateway owns delivery, private identity verification, interactive state locking, and reliable forwarding of the recorded decision using an opaque request reference."
-    }), "\n", _jsx(TelegramApprovalFlow, {}), "\n", _jsx(_components.h3, {
-      children: "Safe two-step interaction and verified identity"
-    }), "\n", _jsx(_components.p, {
-      children: "Approval requests are deduplicated per calling application so retries never create duplicate Telegram prompts, and every message includes an HTTPS fallback link back to the originating application. Actions require a deliberate second step: approving asks for an inline confirmation, while rejecting prompts a structured reply tied to the exact private chat and message, with cancellation supported at any point."
-    }), "\n", _jsx(_components.p, {
-      children: "To prevent spoofing or stale links, Telegram onboarding binds both the private chat and sender identity under versioned, unique active bindings. Every button tap or rejection reply re-verifies that the private chat, sender, message, and current binding version still match. If an administrator updates or revokes a user's registration, outstanding approval buttons fail closed and direct the user back to the source application."
-    }), "\n", _jsx(_components.h3, {
-      children: "Duplicate prevention, expiry, and reconciliation"
-    }), "\n", _jsx(_components.p, {
-      children: "Double-taps, expired prompts, and network timeouts are common failure points in chat-based approvals. Transactional row locking ensures at most one decision is frozen before forwarding begins, and expired requests are rejected cleanly at delivery and interaction time without waiting for a background cleanup job."
-    }), "\n", _jsx(_components.p, {
-      children: "Outbound forwarding and Telegram message updates run on separate lease-protected workers. Before retrying an uncertain or timed-out forwarding attempt, the worker checks decision status with the calling application first so transient network errors do not submit the same approval twice. Once an outcome is confirmed, the original Telegram message buttons are replaced with the final status and fallback link, followed by at most one confirmation reply."
-    }), "\n", _jsx(_components.h2, {
-      children: "Engineering Decisions"
-    }), "\n", _jsx(_components.h3, {
-      children: "Persist state around queue boundaries"
-    }), "\n", _jsx(_components.p, {
-      children: "Validation failures are recorded before queueing; valid work receives a queued record before enqueue. Queue job IDs connect Redis work to MySQL history so enqueue failures, delivery failures, removed jobs, and stale queued records reconcile into explicit states instead of remaining ambiguous."
-    }), "\n", _jsx(_components.h3, {
-      children: "Bound provider pressure and recover transient failures"
-    }), "\n", _jsx(_components.p, {
-      children: "Channel workers apply concurrency limits, configurable rate limits, and exponential backoff retries. Failed notification jobs remain observable, and authenticated operators can retry eligible records or rebuild recoverable work from persisted state when a queue job no longer exists."
-    }), "\n", _jsx(_components.h3, {
-      children: "Harden caller boundaries and delivery safety"
-    }), "\n", _jsx(_components.p, {
-      children: "Calling applications authenticate with hashed API keys managed through an admin view with per-client log attribution. Development delivery safeguards execute inside the workers so queued test jobs cannot reach real recipients and test approvals are never forwarded to source systems. Email delivery also partitions recipient lists to skip malformed or duplicate addresses with explicit partial-delivery reporting, and Telegram supports private document uploads with key-based deduplication while omitting sensitive file contents and captions from logs."
-    }), "\n", _jsx(_components.h2, {
-      children: "Operational Visibility"
-    }), "\n", _jsx(_components.p, {
-      children: "The dashboard aggregates period totals and daily trends from notification records. Operators inspect Email and Telegram states, search and export logs, monitor queues, retry eligible failures, and review Telegram approvals in a dedicated read-only monitoring view that redacts raw decision payloads, callback tokens, and internal reference details. Ordered shutdown stops new HTTP work, pauses local processors, stops bot polling, and closes Redis and MySQL connections."
+      children: "Nexus is an internal unified approval platform designed to bring pending approval work from multiple independent business systems into a single Carbon & Amber workspace. Instead of asking managers to jump between separate procurement, finance, travel, and governance portals, Nexus aggregates actionable tasks into one inbox, renders structured evidence dynamically, executes decisions safely, and preserves a unified history."
     }), "\n", _jsxs(_components.p, {
-      children: ["The visible 30-day production sample contains ", _jsx(_components.strong, {
-        children: "96,562 sent Email events"
-      }), ", ", _jsx(_components.strong, {
-        children: "646 failed Email events"
-      }), ", ", _jsx(_components.strong, {
-        children: "95 validation errors"
-      }), ", and ", _jsx(_components.strong, {
-        children: "560 Telegram events"
-      }), ". These figures demonstrate production use of the notification gateway without implying unique users, perfect delivery, permanent monthly volume, or measured Telegram approval volume."]
+      children: ["The central architectural constraint was strict ownership separation: Nexus never connects directly to source databases or duplicates each application's business rules. Each participating system implements ", _jsx(_components.strong, {
+        children: "Approval Protocol v1"
+      }), ", allowing new source instances and modules to be registered, verified, and enabled at runtime without rebuilding or redeploying Nexus."]
+    }), "\n", _jsx(Figure, {
+      src: "/projects/nexus/inbox-workspace.png",
+      alt: "Nexus desktop workspace in Carbon & Amber showing the dark navigation sidebar, unified six-item multi-source inbox across three systems, and an expense claim detail pane with itemized breakdown, three-stage progress, and supporting PDF receipt",
+      caption: "Unified three-pane workspace running in Docker against three fictional source instances. Group, source, and module filters merge tasks across systems while preserving each source's structured evidence and approval progress.",
+      width: 1425,
+      height: 900,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.h2, {
+      children: "The Problem"
+    }), "\n", _jsx(_components.p, {
+      children: "In a multi-system enterprise environment, approvals fragment quickly. A single manager may review material requisitions in one portal, expense reimbursements and travel clearances in another, and safety or policy revisions in a third—each with its own login flow, layout, and partial-approval rules."
+    }), "\n", _jsx(_components.p, {
+      children: "Building a monolithic replacement was not realistic, and reading directly from source databases would create brittle coupling while bypassing source-side authorization. What the organization needed was an authenticated approval client and gateway that could unify the reviewer experience while leaving workflow state, eligibility, and business transactions firmly inside each authoritative system."
+    }), "\n", _jsx(_components.h2, {
+      children: "Protocol-Driven Review & Mixed Decisions"
+    }), "\n", _jsx(_components.p, {
+      children: "Real enterprise approvals go well beyond simple Approve/Reject toggles. A material requisition may require approving three line items with adjusted decimal quantities while rejecting a fourth line with a mandatory explanation; a delegated travel request may require remarks only when acted on by a delegate; a policy revision may require attaching a supporting PDF."
+    }), "\n", _jsx(_components.p, {
+      children: "Nexus renders all of these dynamically from strict, Zod-validated protocol definitions rather than hardcoding per-module screens. Evidence blocks support typed fields, exact decimals and multi-currency values without implicit conversion, display and historical tables, parallel or sequential progress tracks, inline raster image previews, forced document downloads, and trusted-origin browser handoffs for specialized source workspaces."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/nexus/mixed-item-decision.png",
+      alt: "Nexus mixed-item decision workspace showing per-line Approve and Reject controls, exact decimal quantity bounds, a dynamically revealed required rejection reason field on a rejected line item, and an atomic Submit decision button",
+      caption: "Mixed-item approval review driven by Approval Protocol v1: rejecting a single line dynamically reveals a required reason field, while exact decimal bounds validate in memory before submitting all item decisions atomically.",
+      width: 1425,
+      height: 900,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.h2, {
+      children: "Architecture & Integration Gateway"
+    }), "\n", _jsx(NexusApprovalArchitecture, {}), "\n", _jsx(_components.p, {
+      children: "Nexus is built as a TypeScript monorepo combining a NestJS modular monolith, Prisma and PostgreSQL, a React and Vite frontend behind Nginx, and a shared contracts package used by both the platform and source adapters."
+    }), "\n", _jsx(_components.h3, {
+      children: "Runtime registration and transport security"
+    }), "\n", _jsx(_components.p, {
+      children: "System owners register source instances at runtime with a unique instance code, business scope, base URL, and per-instance service credential encrypted at rest using AES-256-GCM bound to the instance record. Before an instance can be enabled, Nexus runs an explicit connection test to validate its protocol manifest and declared capabilities."
+    }), "\n", _jsx(_components.p, {
+      children: "Every outbound gateway call enforces an explicit destination allowlist: Nexus checks the exact origin and every resolved DNS address, blocks link-local and cloud metadata ranges, pins the verified IP to the socket, verifies TLS against the original hostname, disables redirects, and caps response sizes and timeouts."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/nexus/applications.png",
+      alt: "Nexus Applications registry listing three verified and enabled Approval Protocol v1 source instances with business scopes, configured encrypted credentials, and verified connection badges",
+      caption: "Source application registry showing verified, enabled Protocol v1 instances, business scopes, and masked credential status without exposing service secrets.",
+      width: 1440,
+      height: 900,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.h3, {
+      children: "Identity boundary and signed assertions"
+    }), "\n", _jsxs(_components.p, {
+      children: ["Employees authenticate through corporate directory verification with domain-allowlisted first-login provisioning, backed by 12-hour host-only ", _jsx(_components.code, {
+        children: "HttpOnly"
+      }), " session cookies, stored session digests, memory-held CSRF proofs, and exact origin validation."]
+    }), "\n", _jsx(_components.p, {
+      children: "Rather than forwarding browser cookies or trusting client-supplied user IDs, Nexus mints a fresh, short-lived RS256 employee assertion on every employee-scoped source request—scoped to the exact source instance audience with a one-use token ID so sources independently verify signature, replay protection, identity mapping, and task eligibility. For support troubleshooting, a separate reauthenticated diagnostic mode allows the Owner to inspect an employee's workspace read-only for up to 15 minutes using a distinct diagnostic assertion that blocks all mutations and uploads."
+    }), "\n", _jsx(_components.h2, {
+      children: "Decision Reliability, History & Mobile Access"
+    }), "\n", _jsx(_components.p, {
+      children: "Network timeouts and retries are where approval gateways quietly corrupt data. When an employee submits a decision, Nexus revalidates the current task version, records a pre-dispatch entry in PostgreSQL with a deterministic payload and file-digest fingerprint, and releases the database transaction before calling the source over HTTPS. A partial unique constraint prevents concurrent unresolved submissions for the same employee and task, while multipart supporting uploads stream through bounded memory without staging files on disk."
+    }), "\n", _jsx(_components.p, {
+      children: "If a source times out or disconnects before returning a response, Nexus never guesses success or failure from a dropped connection or a vanished inbox row. It preserves the journaled request, blocks duplicate submissions, and reconciles the authoritative outcome through bounded request-ID lookups."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/nexus/history.png",
+      alt: "Nexus cross-source History table displaying completed approval decisions across three systems with document references, decision badges, distinct actor and assignee attribution, and timestamps",
+      caption: "Cross-source approval history aggregating completed decisions across registered instances while distinguishing the acting employee from delegated or shared assignments.",
+      width: 1440,
+      height: 900,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Responsive mobile workspace · synthetic data",
+      title: "Reviewers can filter multi-source approvals on mobile and safely track unresolved decision outcomes until confirmed.",
+      columns: 2,
+      aspectRatio: "375 / 844",
+      screens: [{
+        src: "/projects/nexus/mobile-inbox.png",
+        alt: "Nexus mobile inbox view showing Carbon header, search bar, business group filter chips, six merged approval cards across three source systems, and bottom navigation tabs",
+        heading: "Mobile Unified Inbox",
+        note: "Adapts the three-pane workspace into a clean mobile list with group filters, currency highlights, and bottom navigation."
+      }, {
+        src: "/projects/nexus/mobile-reconciliation.png",
+        alt: "Nexus mobile inbox displaying a Decision outcome unresolved warning banner with a Refresh decision status button above pending approval cards",
+        heading: "Uncertain-Outcome Reconciliation",
+        note: "Preserves journaled requests when a source response is interrupted and provides explicit status reconciliation rather than guessing."
+      }],
+      caption: "Captured at mobile viewport width against the Dockerized Nexus stack using fictional source instances."
+    }), "\n", _jsx(_components.h2, {
+      children: "Deployment & Current Status"
+    }), "\n", _jsxs(_components.p, {
+      children: ["Nexus ships with a hardened production Docker Compose setup separating an Nginx web container (", _jsx(_components.code, {
+        children: "ingress"
+      }), " and ", _jsx(_components.code, {
+        children: "private"
+      }), " networks) from an unpublished NestJS API container (", _jsx(_components.code, {
+        children: "private"
+      }), " and ", _jsx(_components.code, {
+        children: "egress"
+      }), " networks), non-root execution, dropped Linux capabilities, read-only secret mounts, and an explicit migration container profile."]
+    }), "\n", _jsx(_components.p, {
+      children: "The core platform, Approval Protocol v1 specification, OpenAPI and Postman documentation, runnable reference source, automated contract and service tests, and Dockerized deployment pipeline are complete and verified locally. Pilot onboarding of internal source systems, cross-document bulk orchestration, and production rollout are the next planned phases, so no organization-wide rollout metrics are claimed."
     })]
   });
 }

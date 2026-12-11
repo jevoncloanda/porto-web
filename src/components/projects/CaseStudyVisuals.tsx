@@ -811,3 +811,69 @@ export function TelegramApprovalFlow() {
     </VisualFrame>
   );
 }
+
+export function NexusApprovalArchitecture() {
+  return (
+    <VisualFrame
+      label="Unified approval architecture · sanitized overview"
+      title="Nexus aggregates pending approvals across independent systems while keeping business data, eligibility, and commit authority in each source."
+    >
+      <div className="mx-auto flex max-w-3xl flex-col">
+        <StepCard
+          index="01"
+          title="Unified approval workspace (React & Vite)"
+          detail="Merges pending tasks and history across registered source instances, renders protocol-defined evidence and forms, and validates dynamic item rules in memory."
+          tone="accent"
+        />
+        <FlowArrow label="session + CSRF" direction="vertical" />
+        <StepCard
+          index="02"
+          title="Identity, journal & assertion boundary (NestJS & PostgreSQL)"
+          detail="Authenticates employees against corporate directory verification, journals every decision before dispatch, and mints short-lived one-use RS256 actor assertions."
+        />
+        <FlowArrow label="pinned TLS + signed assertion" direction="vertical" />
+        <StepCard
+          index="03"
+          title="Hardened integration gateway & source registry"
+          detail="Encrypts per-instance service credentials with AES-256-GCM, verifies allowlisted origins and resolved IPs before opening sockets, and enforces strict schema and upload limits."
+        />
+        <FlowArrow label="idempotent commit & lookup" direction="vertical" />
+        <StepCard
+          index="04"
+          title="Authoritative source systems (Approval Protocol v1)"
+          detail="Existing internal systems independently verify signatures and replay windows, enforce workflow eligibility and version checks, and commit business changes atomically."
+          tone="success"
+        />
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {[
+          [
+            Layers3,
+            "Zero direct DB coupling",
+            "Source applications keep full control over workflows, authorization, and storage behind one versioned HTTP contract.",
+          ],
+          [
+            RefreshCw,
+            "Journaled reconciliation",
+            "Decisions record a deterministic fingerprint before dispatch; uncertain timeouts reconcile via bounded lookups rather than guessing.",
+          ],
+          [
+            ShieldCheck,
+            "Audited read-only diagnostics",
+            "Owners can inspect an employee workspace for up to 15 minutes under a separate read-only assertion with zero write capability.",
+          ],
+        ].map(([Icon, title, detail]) => {
+          const VisualIcon = Icon as typeof Database;
+          return (
+            <div key={String(title)} className="rounded-card border border-border bg-surface/40 p-4">
+              <VisualIcon size={17} aria-hidden className="text-accent" />
+              <p className="mt-3 text-xs font-medium text-fg">{String(title)}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">{String(detail)}</p>
+            </div>
+          );
+        })}
+      </div>
+    </VisualFrame>
+  );
+}

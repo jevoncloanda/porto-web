@@ -45,6 +45,14 @@ Used for mobile-first products with an established brand mark and multiple key o
 - **Left column (Identity):** Approved original logo centered inside a light circular badge (`210×210` with a terracotta ring), paired with a short eyebrow label, project title, and one-sentence summary set in clean sans-serif typography.
 - **Right column (Three Live Screens):** Three proportionally scaled Android screens arranged in a balanced hierarchy — two flanking screens (`326×674` at `y=162`, `26px` radius, neutral slate border) framing a slightly larger centered hero screen (`362×748` at `y=126`, `28px` radius, terracotta accent border).
 
+### 3. Desktop Primary + Overlapping Detail Panel Composition (Nexus)
+
+Used for desktop-first web platforms where both the multi-pane overview and a specialized interactive workflow need immediate visibility:
+
+- **Backdrop:** Deep Carbon diagonal gradient (`#141413 → #24221F`) with a warm Amber radial glow (`rgba(255, 181, 71, 0.17)`) behind the foreground overlap.
+- **Primary desktop surface:** Genuine full-workspace viewport capture (`1425×900` with only the `15px` desktop browser scrollbar trimmed, scaled proportionally to `1188×750` at `x=62, y=72`, `18px` radius, subtle graphite border).
+- **Secondary focal panel:** Genuine cropped interactive detail pane (`742×688` extracted cleanly from the live mixed-item review screen, scaled proportionally to `580×538` at `x=962, y=396`, `18px` radius, warm Amber accent border, dual-layer drop shadow).
+
 ## Reproducing for Future Portfolio Projects
 
 1. **Capture clean source screens:**

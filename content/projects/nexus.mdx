@@ -1,0 +1,137 @@
+---
+title: "Nexus"
+subtitle: "A unified approval platform and protocol gateway across heterogeneous internal systems"
+summary: "A centralized approval inbox, hardened integration gateway, and versioned wire protocol that brings multi-system approvals into one responsive workspace while keeping business ownership in each source system."
+year: 2026
+type: professional
+category: "Enterprise Architecture"
+role: "System architecture, protocol design & full-stack engineering"
+period: "Nov – Dec 2026"
+featured: true
+featuredOrder: 1
+confidential: true
+placeholder: false
+order: 0
+stack:
+  - "TypeScript"
+  - "NestJS"
+  - "React"
+  - "Vite"
+  - "PostgreSQL"
+  - "Prisma"
+  - "Zod"
+  - "Docker"
+  - "Nginx"
+cover: /projects/nexus/cover.png
+coverAlt: "Nexus unified approval workspace in Carbon & Amber pairing the three-pane multi-source inbox and expense claim detail with an overlapping mixed-item decision review panel"
+---
+
+## Overview
+
+Nexus is an internal unified approval platform designed to bring pending approval work from multiple independent business systems into a single Carbon & Amber workspace. Instead of asking managers to jump between separate procurement, finance, travel, and governance portals, Nexus aggregates actionable tasks into one inbox, renders structured evidence dynamically, executes decisions safely, and preserves a unified history.
+
+The central architectural constraint was strict ownership separation: Nexus never connects directly to source databases or duplicates each application's business rules. Each participating system implements **Approval Protocol v1**, allowing new source instances and modules to be registered, verified, and enabled at runtime without rebuilding or redeploying Nexus.
+
+<Figure
+  src="/projects/nexus/inbox-workspace.png"
+  alt="Nexus desktop workspace in Carbon & Amber showing the dark navigation sidebar, unified six-item multi-source inbox across three systems, and an expense claim detail pane with itemized breakdown, three-stage progress, and supporting PDF receipt"
+  caption="Unified three-pane workspace running in Docker against three fictional source instances. Group, source, and module filters merge tasks across systems while preserving each source's structured evidence and approval progress."
+  width={1425}
+  height={900}
+  fit="contain"
+  fullSize
+/>
+
+## The Problem
+
+In a multi-system enterprise environment, approvals fragment quickly. A single manager may review material requisitions in one portal, expense reimbursements and travel clearances in another, and safety or policy revisions in a third—each with its own login flow, layout, and partial-approval rules.
+
+Building a monolithic replacement was not realistic, and reading directly from source databases would create brittle coupling while bypassing source-side authorization. What the organization needed was an authenticated approval client and gateway that could unify the reviewer experience while leaving workflow state, eligibility, and business transactions firmly inside each authoritative system.
+
+## Protocol-Driven Review & Mixed Decisions
+
+Real enterprise approvals go well beyond simple Approve/Reject toggles. A material requisition may require approving three line items with adjusted decimal quantities while rejecting a fourth line with a mandatory explanation; a delegated travel request may require remarks only when acted on by a delegate; a policy revision may require attaching a supporting PDF.
+
+Nexus renders all of these dynamically from strict, Zod-validated protocol definitions rather than hardcoding per-module screens. Evidence blocks support typed fields, exact decimals and multi-currency values without implicit conversion, display and historical tables, parallel or sequential progress tracks, inline raster image previews, forced document downloads, and trusted-origin browser handoffs for specialized source workspaces.
+
+<Figure
+  src="/projects/nexus/mixed-item-decision.png"
+  alt="Nexus mixed-item decision workspace showing per-line Approve and Reject controls, exact decimal quantity bounds, a dynamically revealed required rejection reason field on a rejected line item, and an atomic Submit decision button"
+  caption="Mixed-item approval review driven by Approval Protocol v1: rejecting a single line dynamically reveals a required reason field, while exact decimal bounds validate in memory before submitting all item decisions atomically."
+  width={1425}
+  height={900}
+  fit="contain"
+  fullSize
+/>
+
+## Architecture & Integration Gateway
+
+<NexusApprovalArchitecture />
+
+Nexus is built as a TypeScript monorepo combining a NestJS modular monolith, Prisma and PostgreSQL, a React and Vite frontend behind Nginx, and a shared contracts package used by both the platform and source adapters.
+
+### Runtime registration and transport security
+
+System owners register source instances at runtime with a unique instance code, business scope, base URL, and per-instance service credential encrypted at rest using AES-256-GCM bound to the instance record. Before an instance can be enabled, Nexus runs an explicit connection test to validate its protocol manifest and declared capabilities.
+
+Every outbound gateway call enforces an explicit destination allowlist: Nexus checks the exact origin and every resolved DNS address, blocks link-local and cloud metadata ranges, pins the verified IP to the socket, verifies TLS against the original hostname, disables redirects, and caps response sizes and timeouts.
+
+<Figure
+  src="/projects/nexus/applications.png"
+  alt="Nexus Applications registry listing three verified and enabled Approval Protocol v1 source instances with business scopes, configured encrypted credentials, and verified connection badges"
+  caption="Source application registry showing verified, enabled Protocol v1 instances, business scopes, and masked credential status without exposing service secrets."
+  width={1440}
+  height={900}
+  fit="contain"
+  fullSize
+/>
+
+### Identity boundary and signed assertions
+
+Employees authenticate through corporate directory verification with domain-allowlisted first-login provisioning, backed by 12-hour host-only `HttpOnly` session cookies, stored session digests, memory-held CSRF proofs, and exact origin validation.
+
+Rather than forwarding browser cookies or trusting client-supplied user IDs, Nexus mints a fresh, short-lived RS256 employee assertion on every employee-scoped source request—scoped to the exact source instance audience with a one-use token ID so sources independently verify signature, replay protection, identity mapping, and task eligibility. For support troubleshooting, a separate reauthenticated diagnostic mode allows the Owner to inspect an employee's workspace read-only for up to 15 minutes using a distinct diagnostic assertion that blocks all mutations and uploads.
+
+## Decision Reliability, History & Mobile Access
+
+Network timeouts and retries are where approval gateways quietly corrupt data. When an employee submits a decision, Nexus revalidates the current task version, records a pre-dispatch entry in PostgreSQL with a deterministic payload and file-digest fingerprint, and releases the database transaction before calling the source over HTTPS. A partial unique constraint prevents concurrent unresolved submissions for the same employee and task, while multipart supporting uploads stream through bounded memory without staging files on disk.
+
+If a source times out or disconnects before returning a response, Nexus never guesses success or failure from a dropped connection or a vanished inbox row. It preserves the journaled request, blocks duplicate submissions, and reconciles the authoritative outcome through bounded request-ID lookups.
+
+<Figure
+  src="/projects/nexus/history.png"
+  alt="Nexus cross-source History table displaying completed approval decisions across three systems with document references, decision badges, distinct actor and assignee attribution, and timestamps"
+  caption="Cross-source approval history aggregating completed decisions across registered instances while distinguishing the acting employee from delegated or shared assignments."
+  width={1440}
+  height={900}
+  fit="contain"
+  fullSize
+/>
+
+<MobileScreenShowcase
+  label="Responsive mobile workspace · synthetic data"
+  title="Reviewers can filter multi-source approvals on mobile and safely track unresolved decision outcomes until confirmed."
+  columns={2}
+  aspectRatio="375 / 844"
+  screens={[
+    {
+      src: "/projects/nexus/mobile-inbox.png",
+      alt: "Nexus mobile inbox view showing Carbon header, search bar, business group filter chips, six merged approval cards across three source systems, and bottom navigation tabs",
+      heading: "Mobile Unified Inbox",
+      note: "Adapts the three-pane workspace into a clean mobile list with group filters, currency highlights, and bottom navigation.",
+    },
+    {
+      src: "/projects/nexus/mobile-reconciliation.png",
+      alt: "Nexus mobile inbox displaying a Decision outcome unresolved warning banner with a Refresh decision status button above pending approval cards",
+      heading: "Uncertain-Outcome Reconciliation",
+      note: "Preserves journaled requests when a source response is interrupted and provides explicit status reconciliation rather than guessing.",
+    },
+  ]}
+  caption="Captured at mobile viewport width against the Dockerized Nexus stack using fictional source instances."
+/>
+
+## Deployment & Current Status
+
+Nexus ships with a hardened production Docker Compose setup separating an Nginx web container (`ingress` and `private` networks) from an unpublished NestJS API container (`private` and `egress` networks), non-root execution, dropped Linux capabilities, read-only secret mounts, and an explicit migration container profile.
+
+The core platform, Approval Protocol v1 specification, OpenAPI and Postman documentation, runnable reference source, automated contract and service tests, and Dockerized deployment pipeline are complete and verified locally. Pilot onboarding of internal source systems, cross-document bulk orchestration, and production rollout are the next planned phases, so no organization-wide rollout metrics are claimed.

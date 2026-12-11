@@ -4,166 +4,147 @@
 import {Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";
 function _createMdxContent(props) {
   const _components = {
+    a: "a",
     code: "code",
     h2: "h2",
-    h3: "h3",
     p: "p",
+    strong: "strong",
     ...props.components
-  }, {Figure, MobileScreenShowcase, PorosArchitectureFlow} = _components;
+  }, {Callout, EvidenceCallout, Figure} = _components;
+  if (!Callout) _missingMdxReference("Callout", true);
+  if (!EvidenceCallout) _missingMdxReference("EvidenceCallout", true);
   if (!Figure) _missingMdxReference("Figure", true);
-  if (!MobileScreenShowcase) _missingMdxReference("MobileScreenShowcase", true);
-  if (!PorosArchitectureFlow) _missingMdxReference("PorosArchitectureFlow", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
     }), "\n", _jsx(_components.p, {
-      children: "Poros brings personal finance, monthly budgets, recurring subscriptions, scheduling, reminders, and a personal media library into one offline-first Android workspace. I designed and built the native Android application first so daily tracking works without connectivity, then added an optional self-hosted sync server, private calendar feeds, and a web companion for desktop access."
+      children: "ParcelFlow models the operational journey of a parcel: create a shipment, schedule pickup, move it through origin and destination hubs, dispatch it, and record delivery. Users browse shipments, take the next allowed action, and inspect persisted tracking history and simulated notifications."
     }), "\n", _jsx(_components.p, {
-      children: "The core product goal was speed and trust: everyday entries should take seconds from the home screen, financial numbers should stay exact across currencies, and personal data should remain owned by the user rather than locked inside a third-party service."
-    }), "\n", _jsx(MobileScreenShowcase, {
-      label: "Native Android UI · sample data",
-      title: "Dark and light surfaces built on an Obsidian & Electric Indigo design system, paired with one-tap Quick Add.",
-      columns: 3,
-      screens: [{
-        src: "/projects/poros/today-dark.png",
-        alt: "Poros Today screen in dark mode showing daily priorities, monthly IDR budget progress with Rp1.810.000 spent and Rp2.690.000 remaining, and upcoming events",
-        heading: "Today (Dark)",
-        note: "Brings daily priorities, monthly budget progress, and upcoming events onto one screen."
-      }, {
-        src: "/projects/poros/quick-add-dark.png",
-        alt: "Poros Quick Add modal sheet offering Expense, Reminder, Event, Income, Transfer, Subscription, and Library shortcuts",
-        heading: "Quick Add",
-        note: "A single action sheet reaches every expense, reminder, event, and media entry flow."
-      }, {
-        src: "/projects/poros/today-light.png",
-        alt: "Poros Today screen in light mode with soft lavender canvas, high-contrast Electric Indigo accent, and matching IDR budget summary",
-        heading: "Today (Light)",
-        note: "Matching light palette with tabular figures for financial and schedule readability."
-      }],
-      caption: "Captured on a physical Android device in an isolated development build using synthetic IDR sample data. Click any screen to view full size."
+      children: "Its purpose is an engineering one: demonstrate how independent services preserve correct effects when messages repeat, consumers stop, or processes restart. All shipments are synthetic, notifications send no external messages, and deployments and measurements run locally."
     }), "\n", _jsx(_components.h2, {
-      children: "Problem"
+      children: "From Creation to Delivery"
     }), "\n", _jsx(_components.p, {
-      children: "Personal routines usually split across four or five separate tools: an expense tracker, a subscription sheet, a calendar, a reminder list, and media logs. Switching between apps adds friction to small daily habits like recording lunch or checking which renewals fall due before payday."
+      children: "The creation form collects sender, recipient, route, and service level. Shipment detail then pairs the current authoritative state with the next legal action. A parcel in transit can be received at its destination hub; it cannot jump directly to delivered."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/shipment-detail.png",
+      alt: "Surabaya to Semarang shipment in transit, with Receive at destination hub as the next action, five persisted tracking stages, and a simulated creation notification",
+      caption: "Current state comes from Shipment; the timeline comes from Tracking. Accelerated synthetic timestamps demonstrate progression, not real transit duration.",
+      width: 1440,
+      height: 1356,
+      fit: "contain",
+      fullSize: true
     }), "\n", _jsx(_components.p, {
-      children: "I wanted a single personal system that works immediately offline, keeps financial math accurate, captures routine spending from the Android launcher, and still supports optional desktop access and calendar integration without giving up data ownership."
+      children: "Tracking records all eight lifecycle revisions, ordered by revision rather than wall-clock time. The UI polls the independent projections within a bounded window and never fills in missing history from the current status. Notification records only creation, out-for-delivery, and delivery effects."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/tracking-timeline.png",
+      alt: "Persisted Tracking timeline with all eight stages from Shipment created through Shipment delivered",
+      caption: "The focused timeline shows a complete lifecycle without repeating the full shipment page. Delivery is the terminal state.",
+      width: 910,
+      height: 633,
+      fit: "contain",
+      fullSize: true
     }), "\n", _jsx(_components.h2, {
-      children: "Core Capabilities"
-    }), "\n", _jsx(_components.h3, {
-      children: "Finances, budgets, and subscriptions"
+      children: "Service Boundaries"
     }), "\n", _jsx(_components.p, {
-      children: "Poros tracks income, expenses, and transfers using exact integer minor-unit accounting with strict currency separation and no implicit exchange conversion. Users can set monthly overall and category budgets, or track spending against a monthly budget without setting up bank accounts first."
-    }), "\n", _jsx(_components.p, {
-      children: "Recurring subscriptions stay intentionally separate from the transaction ledger. Forecasts show upcoming renewals and annualized costs per currency without creating fake balances; recording a payment creates the expense and advances the next due date together, with atomic correction and undo if a payment was logged by mistake."
-    }), "\n", _jsx(_components.h3, {
-      children: "Schedule, reminders, and personal media"
-    }), "\n", _jsx(_components.p, {
-      children: "Events and recurring reminders share agenda, week, and month views with time-zone support and completion tracking that stays accurate even when a repeating schedule is edited. On-device notifications reconcile through a lightweight alarm schedule rather than a persistent background service and clear automatically once an item is completed, paid, or deleted."
-    }), "\n", _jsx(_components.p, {
-      children: "An offline media library tracks books, games, movies, and TV series with media-specific progress fields, ratings, and locally stored cover art."
-    }), "\n", _jsx(MobileScreenShowcase, {
-      label: "Core domains · sample data",
-      title: "Finances, subscriptions, schedules, and personal media share one visual language and layout hierarchy.",
-      columns: 2,
-      screens: [{
-        src: "/projects/poros/money-dark.png",
-        alt: "Poros Money screen showing IDR account balance, monthly income and expense totals, and overall and category budget progress bars",
-        heading: "Money & Budgets",
-        note: "Total balances by currency, monthly income and spending, and overall or category limits."
-      }, {
-        src: "/projects/poros/subscriptions-dark.png",
-        alt: "Poros Subscriptions screen displaying estimated IDR and USD monthly commitments and upcoming renewal dates",
-        heading: "Subscriptions",
-        note: "Monthly and annual recurring commitments per currency, separated from recorded spending."
-      }, {
-        src: "/projects/poros/schedule-dark.png",
-        alt: "Poros Schedule month calendar grid with day activity dots, event and reminder filters, and selected-day agenda",
-        heading: "Schedule",
-        note: "Month overview with activity indicators, event and reminder filters, and day agenda."
-      }, {
-        src: "/projects/poros/library-dark.png",
-        alt: "Poros Library screen listing tracked books, games, movies, and series with progress bars and media category filters",
-        heading: "Media Library",
-        note: "Offline tracking for books, games, movies, and series with progress updates."
-      }],
-      caption: "Genuine Android screenshots captured with synthetic data across the four primary domain tabs."
+      children: "Gateway handles HTTP transport without owning business rules or a database. Shipment owns authoritative state and legal transitions. Tracking owns the event-driven historical projection; Notification owns simulated effects. Each data service owns its PostgreSQL database, credentials, and migrations. One local PostgreSQL process hosts these databases, with no cross-service table access."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/architecture.png",
+      alt: "Host Next.js frontend connecting through Gateway to Shipment and its transactional outbox, Redpanda, independent Tracking and Notification databases, and observability tools",
+      caption: "Redpanda is the running Kafka-compatible broker. Gateway also routes projection reads to their owning services; the diagram's arrows emphasize the write and event path.",
+      width: 1600,
+      height: 1050,
+      fit: "contain",
+      fullSize: true
     }), "\n", _jsx(_components.h2, {
-      children: "Home Screen Widgets"
+      children: "Commit State and Publication Intent Together"
     }), "\n", _jsx(_components.p, {
-      children: "To remove the friction of opening a full app for small daily purchases, I built four Jetpack Glance widgets that read directly from local storage and refresh when records or dates change. The Quick Expense widget lets users log common purchases like transit, coffee, or lunch in one tap, or enter a custom amount, with a short undo window."
-    }), "\n", _jsx(MobileScreenShowcase, {
-      label: "Home-screen widgets · dark mode",
-      title: "Four Android widgets surface budgets, daily priorities, upcoming items, and one-tap expense entry on the launcher.",
-      variant: "widget",
-      aspectRatio: "860 / 468",
-      screens: [{
-        src: "/projects/poros/widget-quick-expense.png",
-        alt: "Poros Quick Expense Android widget showing Transit, Lunch, and Coffee preset amounts alongside a Custom Amount tile",
-        heading: "Quick Expense",
-        note: "One-tap spending presets plus custom amount entry and timed undo."
-      }, {
-        src: "/projects/poros/widget-budget-tracker.png",
-        alt: "Poros Monthly Budget Android widget showing remaining IDR balance, progress bar, spent amount, and limit",
-        heading: "Budget Tracker",
-        note: "Tracks remaining monthly budget and jumps straight to budget management."
-      }, {
-        src: "/projects/poros/widget-today-overview.png",
-        alt: "Poros Today Overview widget showing the current date, next scheduled event, and monthly remaining budget",
-        heading: "Today Overview",
-        note: "Combines the current date, next event, and remaining budget at a glance."
-      }, {
-        src: "/projects/poros/widget-upcoming-schedule.png",
-        alt: "Poros Upcoming Schedule widget showing Today's Design review event and Tomorrow's Music subscription renewal forecast",
-        heading: "Upcoming Schedule",
-        note: "Shows upcoming events alongside forecasted subscription renewals."
-      }],
-      caption: "Dark-mode widget previews shipped in the Android app using sample amounts."
-    }), "\n", _jsx(_components.h2, {
-      children: "Architecture & Cloud Sync"
-    }), "\n", _jsx(PorosArchitectureFlow, {}), "\n", _jsx(_components.p, {
-      children: "Android remains offline-first by default. Local storage runs on Room with explicit schema migrations, bundled Inter typography with tabular numerals, and separate development and release app variants so testing never touches personal data. Offline users can export and restore portable JSON backups verified with integrity checksums through Android's file picker."
+      children: "A synchronous call from Shipment to both downstream services would leave partial work when a dependency fails. Instead, each shipment mutation and its serialized outbox event commit in one database transaction. A committed change therefore retains a durable publication intent even while the broker is unavailable."
     }), "\n", _jsxs(_components.p, {
-      children: ["When cloud sync is enabled, every local edit writes to a transactional outbox and syncs through a Fastify and PostgreSQL API using idempotent operation receipts. Mobile sessions protect refresh tokens with hardware-backed Android Keystore encryption and single-use rotation, while the installable React web companion authenticates through secure ", _jsx(_components.code, {
-        children: "HttpOnly"
-      }), " cookies and keeps synchronized records in memory rather than browser storage. Users can also enable a private read-only iCalendar feed for external calendar apps without exposing personal notes, locations, or financial amounts."]
+      children: ["Three publishers claim eligible rows with ", _jsx(_components.code, {
+        children: "FOR UPDATE SKIP LOCKED"
+      }), ". Later revisions remain ineligible while an earlier revision for the same shipment is unpublished, allowing unrelated shipments to progress concurrently. A publisher marks an event published only after broker acknowledgement."]
+    }), "\n", _jsx(Callout, {
+      children: _jsx(_components.p, {
+        children: "Delivery is at-least-once. A crash after broker acknowledgement but before the database mark can publish the same event ID again. Consumers prevent duplicate business effects; the transport does not promise exactly-once delivery."
+      })
+    }), "\n", _jsx(_components.p, {
+      children: "Each consumer inserts the processed event ID and its business effect in the same transaction, then commits its broker offset. A crash after that transaction can replay the event safely. Shipment UUID message keys keep each shipment on one of the topic's three partitions; there is no total order across shipments."
+    }), "\n", _jsx(_components.h2, {
+      children: "Concurrency, Retries, and Repair"
+    }), "\n", _jsxs(_components.p, {
+      children: ["Creation accepts a persisted idempotency key: the same key and normalized payload replay the original creation response, while a changed payload conflicts. Lifecycle updates use row locking and a required ", _jsx(_components.code, {
+        children: "expectedVersion"
+      }), ", so two requests based on the same revision cannot both advance it."]
+    }), "\n", _jsx(_components.p, {
+      children: "Consumers try transient effects at most four times with bounded operation timeouts and backoff. Permanent errors or exhausted retries retain original bytes and source coordinates in a service-owned rejection record. The source offset advances only after that evidence is durable and the dead-letter queue publication is acknowledged. Failure to retain either leaves the offset uncommitted."
+    }), "\n", _jsx(_components.p, {
+      children: "Tracking rejects revision gaps instead of inventing missing history. An operator must restore the original prerequisite event, wait for it to project, then replay one retained rejection through normal validation and deduplication. Malformed retained payloads are not edited into valid events. This is bounded, operator-driven recovery; broker retention and deduplication-marker retention still constrain replay."
+    }), "\n", _jsx(_components.h2, {
+      children: "Follow One Event Across Services"
+    }), "\n", _jsx(_components.p, {
+      children: "OpenTelemetry carries W3C context through Gateway HTTP, Shipment SQL, the committed outbox, publication, and both consumers. Structured logs retain trace and span IDs. Prometheus metrics use bounded labels rather than shipment IDs; SQL spans omit arguments and contact data."
     }), "\n", _jsx(Figure, {
-      src: "/projects/poros/web-today.png",
-      alt: "Poros Web companion desktop Today view synced with Poros Cloud, showing daily action priorities, Rp1.810.000 spent against a Rp4.500.000 monthly budget, and upcoming events",
-      caption: "Poros Web companion Today dashboard displaying the same synthetic dataset synced from the Android development build.",
-      width: 1280,
-      height: 860,
+      src: "/projects/parcel-flow/distributed-trace.png",
+      alt: "Jaeger trace with 28 spans across Gateway, Shipment, Notification, and Tracking, including SQL transactions and outbox publication",
+      caption: "A real four-service creation trace. Tracking and Notification are independent asynchronous branches; queue waiting contributes to the trace duration. They are not synchronous downstream HTTP calls.",
+      width: 1440,
+      height: 1036,
       fit: "contain",
       fullSize: true
     }), "\n", _jsx(Figure, {
-      src: "/projects/poros/web-money.png",
-      alt: "Poros Web companion desktop Money view showing IDR account balances, monthly income and expenses, overall and category budgets, and recent transactions",
-      caption: "Poros Web Money view mirroring exact IDR account balances, category budgets, and recent activity on desktop.",
-      width: 1280,
-      height: 860,
+      src: "/projects/parcel-flow/grafana-paced-load.png",
+      alt: "Grafana panels showing HTTP throughput, errors, latency, unpublished outbox, publisher outcomes, and consumer outcomes during paced local traffic",
+      caption: "A separate 100-shipment, two-VU, 1,000-operation capture run populates these graphs. This is not the original Phase 7 benchmark. An empty outbox does not prove zero consumer lag; lag is audited separately.",
+      width: 1440,
+      height: 1000,
       fit: "contain",
       fullSize: true
     }), "\n", _jsx(_components.h2, {
-      children: "Key Engineering Challenges"
-    }), "\n", _jsx(_components.h3, {
-      children: "Keeping financial math exact across platforms"
+      children: "Measure Throughput and Recovery Separately"
     }), "\n", _jsx(_components.p, {
-      children: "Floating-point rounding and silent integer overflow can quietly distort long-term balances. Poros stores money as integer minor units across Android, PostgreSQL, and the web client, validates balance arithmetic before committing writes, and computes recurring subscription cost equivalents with exact rational fractions rounded once per currency."
-    }), "\n", _jsx(_components.h3, {
-      children: "Syncing offline changes without silent data loss"
+      children: "A separate Go simulator exercises six controlled scenarios: normal traffic, duplicate publication, stopped Tracking, a real Notification lock/timeout/retry, malformed-event rejection, and revision-gap repair/replay. Failure controls remain operator-side. k6 provides bounded HTTP workloads, followed by event-ID-set audits rather than relying on request success or row counts alone."
+    }), "\n", _jsx(EvidenceCallout, {
+      value: "1,426.26",
+      label: "HTTP requests / second",
+      detail: "Original Phase 7 mixed workload: 1,000 shipments, 10 virtual users, and 10,000 HTTP operations. P95 HTTP latency was 12.452 ms, with zero unexpected failures."
     }), "\n", _jsx(_components.p, {
-      children: "Naive last-write-wins syncing is dangerous for personal finance. Poros uses version-checked operations and explicit conflict review so competing edits ask the user whether to keep local changes or accept the cloud state. Connecting a populated phone to an already populated cloud account also stops for explicit reconciliation rather than silently merging two ledgers."
-    }), "\n", _jsx(_components.h3, {
-      children: "Consistent recurrence across Android, web, and calendar feeds"
-    }), "\n", _jsx(_components.p, {
-      children: "Anchored calendar math preserves billing and reminder dates across short months and leap years, while matching daylight-saving rules across Android, the sync server, and the web client keep local alerts, web views, and exported calendar feeds aligned."
-    }), "\n", _jsx(_components.h3, {
-      children: "Separating device-local state from synced data"
-    }), "\n", _jsx(_components.p, {
-      children: "Notification delivery history, widget presets, appearance settings, and locally resized cover images stay strictly on each device. Keeping them outside cloud sync prevents duplicate alerts across devices and keeps synchronized data deterministic."
+      children: "The normal run separately counted 1,000 expected pending Tracking 404 responses while projections caught up. All shipments reached delivered at revision eight, with matching sets of 8,000 outbox/Tracking event IDs and 3,000 notification effect IDs."
+    }), "\n", _jsxs(_components.p, {
+      children: ["In the separate stopped-Tracking run, the backlog reached ", _jsx(_components.strong, {
+        children: "8,000 events"
+      }), ". After restart, observed recovery took ", _jsx(_components.strong, {
+        children: "31.898 seconds"
+      }), ", with no missing or duplicate business effects in the final ID-set audit. The deliberate outage produced ", _jsx(_components.strong, {
+        children: "1,000 expected temporary HTTP 502 responses"
+      }), "; zero unexpected failures does not mean uninterrupted availability."]
+    }), "\n", _jsxs(_components.p, {
+      children: ["These are local observations on Windows 11 Pro with a Ryzen 5 9600X and approximately 31.1 GiB host RAM; Docker had 12 CPUs and approximately 15.17 GiB RAM. Warm caches, retained development data, full trace sampling, workload shape, and polling affect the results. They do not establish production capacity or internet-facing latency guarantees. See the repository's ", _jsx(_components.a, {
+        href: "https://github.com/jevoncloanda/parcel-flow/blob/main/docs/VERIFICATION.md",
+        children: "verification summary"
+      }), " and ", _jsx(_components.a, {
+        href: "https://github.com/jevoncloanda/parcel-flow/blob/main/docs/OPERATIONS.md#load-testing",
+        children: "measurement methodology"
+      }), "."]
     }), "\n", _jsx(_components.h2, {
-      children: "Status"
+      children: "Local Kubernetes, Verified Functionally"
     }), "\n", _jsx(_components.p, {
-      children: "Poros is built and running across its native Android app, cloud sync API, private calendar feed, and installable web client, supported by automated Android unit, instrumented, and server integration tests. It is a personal system designed for solo daily use, so no public user counts or commercial metrics are claimed."
+      children: "One Helm chart deploys the Go services, PostgreSQL, Redpanda, and observability tools into kind. Probes separate process liveness from database readiness; graceful termination drains work. Secrets supply credentials, resource budgets bound local usage, and PostgreSQL/Redpanda use retained PVCs. These volumes survive pod replacement, not deletion of the kind cluster."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/kubernetes-recovery-scaling.png",
+      alt: "Recorded Kubernetes CLI evidence showing Tracking pod replacement, 10.577-second convergence, matching 64 event and 24 notification IDs, and two consumers sharing three partitions at zero final lag",
+      caption: "A labeled rendering of saved real CLI output. This separate eight-shipment export experiment converged in approximately 10.58 seconds, including polling and audits; it is distinct from the Phase 7 recovery benchmark.",
+      width: 1600,
+      height: 900,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.p, {
+      children: "Scaling Tracking to two replicas verified that both consumers participated in the existing three-partition group and reached zero final lag. Throughput improvement was not benchmarked. A single node, one broker, replication factor one, and local storage provide no production high-availability guarantee."
+    }), "\n", _jsx(_components.h2, {
+      children: "Engineering Lessons and Limits"
+    }), "\n", _jsx(_components.p, {
+      children: "Correctness depends on the boundaries between commits, publication, effects, and acknowledgements. Exact ID-set audits make recovery claims stronger than a healthy dashboard alone. Measurement also directed publisher improvements toward lower database work and faster convergence, without implying faster API throughput."
+    }), "\n", _jsx(_components.p, {
+      children: "The workflow intentionally excludes cancellations, returns, delivery failures, and real courier integrations. APIs lack production authentication; notifications remain simulated. Observability storage is ephemeral, migration and runtime roles are not separated, and retention, backups, and gap repair require operational policies. ParcelFlow demonstrates local distributed-systems behavior, with those limits visible."
     })]
   });
 }

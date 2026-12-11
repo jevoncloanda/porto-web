@@ -4,56 +4,166 @@
 import {Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";
 function _createMdxContent(props) {
   const _components = {
+    code: "code",
     h2: "h2",
+    h3: "h3",
     p: "p",
-    strong: "strong",
     ...props.components
-  }, {Callout, PortalActionManagement, PortalIncidentLifecycle, PortalWorkflowMap} = _components;
-  if (!Callout) _missingMdxReference("Callout", true);
-  if (!PortalActionManagement) _missingMdxReference("PortalActionManagement", true);
-  if (!PortalIncidentLifecycle) _missingMdxReference("PortalIncidentLifecycle", true);
-  if (!PortalWorkflowMap) _missingMdxReference("PortalWorkflowMap", true);
+  }, {Figure, MobileScreenShowcase, PorosArchitectureFlow} = _components;
+  if (!Figure) _missingMdxReference("Figure", true);
+  if (!MobileScreenShowcase) _missingMdxReference("MobileScreenShowcase", true);
+  if (!PorosArchitectureFlow) _missingMdxReference("PorosArchitectureFlow", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
+    }), "\n", _jsx(_components.p, {
+      children: "Poros brings personal finance, monthly budgets, recurring subscriptions, scheduling, reminders, and a personal media library into one offline-first Android workspace. I designed and built the native Android application first so daily tracking works without connectivity, then added an optional self-hosted sync server, private calendar feeds, and a web companion for desktop access."
+    }), "\n", _jsx(_components.p, {
+      children: "The core product goal was speed and trust: everyday entries should take seconds from the home screen, financial numbers should stay exact across currencies, and personal data should remain owned by the user rather than locked inside a third-party service."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Native Android UI · sample data",
+      title: "Dark and light surfaces built on an Obsidian & Electric Indigo design system, paired with one-tap Quick Add.",
+      columns: 3,
+      screens: [{
+        src: "/projects/poros/today-dark.png",
+        alt: "Poros Today screen in dark mode showing daily priorities, monthly IDR budget progress with Rp1.810.000 spent and Rp2.690.000 remaining, and upcoming events",
+        heading: "Today (Dark)",
+        note: "Brings daily priorities, monthly budget progress, and upcoming events onto one screen."
+      }, {
+        src: "/projects/poros/quick-add-dark.png",
+        alt: "Poros Quick Add modal sheet offering Expense, Reminder, Event, Income, Transfer, Subscription, and Library shortcuts",
+        heading: "Quick Add",
+        note: "A single action sheet reaches every expense, reminder, event, and media entry flow."
+      }, {
+        src: "/projects/poros/today-light.png",
+        alt: "Poros Today screen in light mode with soft lavender canvas, high-contrast Electric Indigo accent, and matching IDR budget summary",
+        heading: "Today (Light)",
+        note: "Matching light palette with tabular figures for financial and schedule readability."
+      }],
+      caption: "Captured on a physical Android device in an isolated development build using synthetic IDR sample data. Click any screen to view full size."
+    }), "\n", _jsx(_components.h2, {
+      children: "Problem"
+    }), "\n", _jsx(_components.p, {
+      children: "Personal routines usually split across four or five separate tools: an expense tracker, a subscription sheet, a calendar, a reminder list, and media logs. Switching between apps adds friction to small daily habits like recording lunch or checking which renewals fall due before payday."
+    }), "\n", _jsx(_components.p, {
+      children: "I wanted a single personal system that works immediately offline, keeps financial math accurate, captures routine spending from the Android launcher, and still supports optional desktop access and calendar integration without giving up data ownership."
+    }), "\n", _jsx(_components.h2, {
+      children: "Core Capabilities"
+    }), "\n", _jsx(_components.h3, {
+      children: "Finances, budgets, and subscriptions"
+    }), "\n", _jsx(_components.p, {
+      children: "Poros tracks income, expenses, and transfers using exact integer minor-unit accounting with strict currency separation and no implicit exchange conversion. Users can set monthly overall and category budgets, or track spending against a monthly budget without setting up bank accounts first."
+    }), "\n", _jsx(_components.p, {
+      children: "Recurring subscriptions stay intentionally separate from the transaction ledger. Forecasts show upcoming renewals and annualized costs per currency without creating fake balances; recording a payment creates the expense and advances the next due date together, with atomic correction and undo if a payment was logged by mistake."
+    }), "\n", _jsx(_components.h3, {
+      children: "Schedule, reminders, and personal media"
+    }), "\n", _jsx(_components.p, {
+      children: "Events and recurring reminders share agenda, week, and month views with time-zone support and completion tracking that stays accurate even when a repeating schedule is edited. On-device notifications reconcile through a lightweight alarm schedule rather than a persistent background service and clear automatically once an item is completed, paid, or deleted."
+    }), "\n", _jsx(_components.p, {
+      children: "An offline media library tracks books, games, movies, and TV series with media-specific progress fields, ratings, and locally stored cover art."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Core domains · sample data",
+      title: "Finances, subscriptions, schedules, and personal media share one visual language and layout hierarchy.",
+      columns: 2,
+      screens: [{
+        src: "/projects/poros/money-dark.png",
+        alt: "Poros Money screen showing IDR account balance, monthly income and expense totals, and overall and category budget progress bars",
+        heading: "Money & Budgets",
+        note: "Total balances by currency, monthly income and spending, and overall or category limits."
+      }, {
+        src: "/projects/poros/subscriptions-dark.png",
+        alt: "Poros Subscriptions screen displaying estimated IDR and USD monthly commitments and upcoming renewal dates",
+        heading: "Subscriptions",
+        note: "Monthly and annual recurring commitments per currency, separated from recorded spending."
+      }, {
+        src: "/projects/poros/schedule-dark.png",
+        alt: "Poros Schedule month calendar grid with day activity dots, event and reminder filters, and selected-day agenda",
+        heading: "Schedule",
+        note: "Month overview with activity indicators, event and reminder filters, and day agenda."
+      }, {
+        src: "/projects/poros/library-dark.png",
+        alt: "Poros Library screen listing tracked books, games, movies, and series with progress bars and media category filters",
+        heading: "Media Library",
+        note: "Offline tracking for books, games, movies, and series with progress updates."
+      }],
+      caption: "Genuine Android screenshots captured with synthetic data across the four primary domain tabs."
+    }), "\n", _jsx(_components.h2, {
+      children: "Home Screen Widgets"
+    }), "\n", _jsx(_components.p, {
+      children: "To remove the friction of opening a full app for small daily purchases, I built four Jetpack Glance widgets that read directly from local storage and refresh when records or dates change. The Quick Expense widget lets users log common purchases like transit, coffee, or lunch in one tap, or enter a custom amount, with a short undo window."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Home-screen widgets · dark mode",
+      title: "Four Android widgets surface budgets, daily priorities, upcoming items, and one-tap expense entry on the launcher.",
+      variant: "widget",
+      aspectRatio: "860 / 468",
+      screens: [{
+        src: "/projects/poros/widget-quick-expense.png",
+        alt: "Poros Quick Expense Android widget showing Transit, Lunch, and Coffee preset amounts alongside a Custom Amount tile",
+        heading: "Quick Expense",
+        note: "One-tap spending presets plus custom amount entry and timed undo."
+      }, {
+        src: "/projects/poros/widget-budget-tracker.png",
+        alt: "Poros Monthly Budget Android widget showing remaining IDR balance, progress bar, spent amount, and limit",
+        heading: "Budget Tracker",
+        note: "Tracks remaining monthly budget and jumps straight to budget management."
+      }, {
+        src: "/projects/poros/widget-today-overview.png",
+        alt: "Poros Today Overview widget showing the current date, next scheduled event, and monthly remaining budget",
+        heading: "Today Overview",
+        note: "Combines the current date, next event, and remaining budget at a glance."
+      }, {
+        src: "/projects/poros/widget-upcoming-schedule.png",
+        alt: "Poros Upcoming Schedule widget showing Today's Design review event and Tomorrow's Music subscription renewal forecast",
+        heading: "Upcoming Schedule",
+        note: "Shows upcoming events alongside forecasted subscription renewals."
+      }],
+      caption: "Dark-mode widget previews shipped in the Android app using sample amounts."
+    }), "\n", _jsx(_components.h2, {
+      children: "Architecture & Cloud Sync"
+    }), "\n", _jsx(PorosArchitectureFlow, {}), "\n", _jsx(_components.p, {
+      children: "Android remains offline-first by default. Local storage runs on Room with explicit schema migrations, bundled Inter typography with tabular numerals, and separate development and release app variants so testing never touches personal data. Offline users can export and restore portable JSON backups verified with integrity checksums through Android's file picker."
     }), "\n", _jsxs(_components.p, {
-      children: ["Portal HSE is a ", _jsx(_components.strong, {
-        children: "team-built"
-      }), " internal platform for connected Health, Safety, and Environment workflows. My contribution covered Incident Reporting, Incident Investigation, HSE Governance, Inspection Reporting, Hazard Reporting, Action Management, and HSE Performance / Insights. Other modules in the wider platform were built by teammates."]
-    }), "\n", _jsx(_components.p, {
-      children: "The engineering story is not a catalogue of forms. It is how source-specific records move through reporting, investigation, follow-up, closure, and analysis without losing their domain rules or ownership."
-    }), "\n", _jsx(PortalWorkflowMap, {}), "\n", _jsx(_components.h2, {
-      children: "Connected Operational Workflows"
-    }), "\n", _jsx(_components.p, {
-      children: "The server-rendered Node.js application uses Express and EJS with MySQL persistence and Redis-backed sessions. Operational modules own their workflows and transactional writes; supporting services provide uploads, notifications, exports, reminders, and Chart.js reporting."
-    }), "\n", _jsx(_components.p, {
-      children: "Action Management is the cross-module integration point. It presents a common operational view over incident investigation actions, negative inspection findings, hazard follow-ups, and manually created actions. The shared view normalizes source, document reference, action, PIC, due date, and status while updates return to the originating record."
+      children: ["When cloud sync is enabled, every local edit writes to a transactional outbox and syncs through a Fastify and PostgreSQL API using idempotent operation receipts. Mobile sessions protect refresh tokens with hardware-backed Android Keystore encryption and single-use rotation, while the installable React web companion authenticates through secure ", _jsx(_components.code, {
+        children: "HttpOnly"
+      }), " cookies and keeps synchronized records in memory rather than browser storage. Users can also enable a private read-only iCalendar feed for external calendar apps without exposing personal notes, locations, or financial amounts."]
+    }), "\n", _jsx(Figure, {
+      src: "/projects/poros/web-today.png",
+      alt: "Poros Web companion desktop Today view synced with Poros Cloud, showing daily action priorities, Rp1.810.000 spent against a Rp4.500.000 monthly budget, and upcoming events",
+      caption: "Poros Web companion Today dashboard displaying the same synthetic dataset synced from the Android development build.",
+      width: 1280,
+      height: 860,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(Figure, {
+      src: "/projects/poros/web-money.png",
+      alt: "Poros Web companion desktop Money view showing IDR account balances, monthly income and expenses, overall and category budgets, and recent transactions",
+      caption: "Poros Web Money view mirroring exact IDR account balances, category budgets, and recent activity on desktop.",
+      width: 1280,
+      height: 860,
+      fit: "contain",
+      fullSize: true
     }), "\n", _jsx(_components.h2, {
-      children: "Incident & Investigation Lifecycle"
+      children: "Key Engineering Challenges"
+    }), "\n", _jsx(_components.h3, {
+      children: "Keeping financial math exact across platforms"
     }), "\n", _jsx(_components.p, {
-      children: "Saving an incident also creates its linked investigation record. Status is derived from investigation completeness, then progresses through classification-based approvals and an explicit close action."
-    }), "\n", _jsx(PortalIncidentLifecycle, {}), "\n", _jsx(_components.p, {
-      children: "HIPO incidents use the major approval level; near misses use the minor level. Approval access follows configured role and department requirements. Incident notification remains a separate concern, so authorized send—or an explicit decision not to send—does not masquerade as a lifecycle gate."
+      children: "Floating-point rounding and silent integer overflow can quietly distort long-term balances. Poros stores money as integer minor units across Android, PostgreSQL, and the web client, validates balance arithmetic before committing writes, and computes recurring subscription cost equivalents with exact rational fractions rounded once per currency."
+    }), "\n", _jsx(_components.h3, {
+      children: "Syncing offline changes without silent data loss"
+    }), "\n", _jsx(_components.p, {
+      children: "Naive last-write-wins syncing is dangerous for personal finance. Poros uses version-checked operations and explicit conflict review so competing edits ask the user whether to keep local changes or accept the cloud state. Connecting a populated phone to an already populated cloud account also stops for explicit reconciliation rather than silently merging two ledgers."
+    }), "\n", _jsx(_components.h3, {
+      children: "Consistent recurrence across Android, web, and calendar feeds"
+    }), "\n", _jsx(_components.p, {
+      children: "Anchored calendar math preserves billing and reminder dates across short months and leap years, while matching daylight-saving rules across Android, the sync server, and the web client keep local alerts, web views, and exported calendar feeds aligned."
+    }), "\n", _jsx(_components.h3, {
+      children: "Separating device-local state from synced data"
+    }), "\n", _jsx(_components.p, {
+      children: "Notification delivery history, widget presets, appearance settings, and locally resized cover images stay strictly on each device. Keeping them outside cloud sync prevents duplicate alerts across devices and keeps synchronized data deterministic."
     }), "\n", _jsx(_components.h2, {
-      children: "Centralized Action Management"
-    }), "\n", _jsx(PortalActionManagement, {}), "\n", _jsx(_components.p, {
-      children: "The shared action list is a union-shaped read model, not a second copy of every source record. Source-discriminated updates change due dates and statuses in the relevant incident action, inspection finding, hazard report, or standalone action. Users can navigate back to the origin, add completion evidence and notes, and review status history."
+      children: "Status"
     }), "\n", _jsx(_components.p, {
-      children: "Open items past their due date display as overdue. A scheduled reminder selects non-closed items that are approaching or past due and notifies the assigned PIC when an email is available. Completing an action updates its source row; it does not automatically close a parent incident."
-    }), "\n", _jsx(_components.h2, {
-      children: "Governance & Insights"
-    }), "\n", _jsx(_components.p, {
-      children: "HSE Governance manages controlled-document metadata, uploads, sequential review and approval, revision requests, publication, and obsolescence. It remains separate from Action Management because no verified integration between those workflows exists."
-    }), "\n", _jsx(_components.p, {
-      children: "HSE Performance / Insights is the analytical read side. Live database queries aggregate current incident, governance, inspection, hazard, and action records into module-specific counts and distributions, including investigation status and overdue work. The wider team-built dashboard also contains analytical areas outside my contribution; those are not presented here as my implementation."
-    }), "\n", _jsx(_components.h2, {
-      children: "Result"
-    }), "\n", _jsx(_components.p, {
-      children: "The result is a production internal platform connecting operational reporting, controlled workflows, follow-up ownership, and management visibility. No approved public impact metrics exist, so this case study does not claim time savings, incident reduction, user counts, or performance gains."
-    }), "\n", _jsx(Callout, {
-      children: _jsx(_components.p, {
-        children: "All records and interface examples shown here are fictional. No production incident, employee, hazard, inspection, corrective action, or company data is published."
-      })
+      children: "Poros is built and running across its native Android app, cloud sync API, private calendar feed, and installable web client, supported by automated Android unit, instrumented, and server integration tests. It is a personal system designed for solo daily use, so no public user counts or commercial metrics are claimed."
     })]
   });
 }
