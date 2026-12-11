@@ -6,85 +6,85 @@ function _createMdxContent(props) {
   const _components = {
     code: "code",
     h2: "h2",
+    h3: "h3",
     p: "p",
+    strong: "strong",
     ...props.components
-  }, {Callout, Figure, PadelPriceTrackingFlow} = _components;
-  if (!Callout) _missingMdxReference("Callout", true);
+  }, {EvidenceCallout, Figure, NotificationProcessingFlow, TelegramApprovalFlow} = _components;
+  if (!EvidenceCallout) _missingMdxReference("EvidenceCallout", true);
   if (!Figure) _missingMdxReference("Figure", true);
-  if (!PadelPriceTrackingFlow) _missingMdxReference("PadelPriceTrackingFlow", true);
+  if (!NotificationProcessingFlow) _missingMdxReference("NotificationProcessingFlow", true);
+  if (!TelegramApprovalFlow) _missingMdxReference("TelegramApprovalFlow", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
     }), "\n", _jsx(_components.p, {
-      children: "PadelPrice is a personal, locally run price-tracking application for padel rackets. I built it to turn inconsistent seller listings into canonical products, retain each price observation, schedule future checks, and make price changes actionable through alert rules. Tokopedia search currently runs through ReefAPI, a third-party data provider."
+      children: "I designed and implemented Notification Center as a shared gateway for internal applications that send Email or Telegram notifications, and later extended it to support interactive Telegram approvals. Calling applications use one validated API boundary; delivery and approval callbacks run asynchronously behind persistent state and queues; operators retain one durable place to inspect outcomes and failures."
+    }), "\n", _jsx(EvidenceCallout, {
+      value: "≈100K",
+      label: "notification events / month",
+      detail: "Operating-volume estimate across baseline Email and Telegram notification events. It is not a count of unique recipients, a guaranteed monthly total, a claim that every event succeeds, or a measure of Telegram approval volume."
     }), "\n", _jsx(Figure, {
-      src: "/projects/padel-price/dashboard.png",
-      alt: "PadelPrice dashboard with five tracked products and separate counts for 28 live and 504 demo observations",
-      caption: "Local dashboard after demo seeding. Product cards distinguish live prices from demo-only previews; the counts show 28 live and 504 synthetic observations in this local sample.",
+      src: "/projects/notification-center/production-dashboard.png",
+      alt: "Notification Center production dashboard showing the last 30 days of Email and Telegram activity, including 96,562 sent email notifications, 646 failed email notifications, 95 email validation errors, and 560 Telegram events",
+      caption: "Approved production dashboard over a 30-day range. Failure and validation states remain visible; no production data was fabricated or altered.",
       fit: "contain"
     }), "\n", _jsx(_components.h2, {
-      children: "The Identity Problem"
-    }), "\n", _jsxs(_components.p, {
-      children: ["Marketplace titles mix model names, versions, materials, years, and seller shorthand. A near match can be a different racket. PadelPrice normalizes Tokopedia results, then applies domain-focused deterministic rules to brand, model, family, carbon, Alum, edition, and year. Results are classified as ", _jsx(_components.code, {
-        children: "MATCH"
-      }), ", ", _jsx(_components.code, {
-        children: "RELATED_VARIANT"
-      }), ", ", _jsx(_components.code, {
-        children: "UNCERTAIN"
-      }), ", or ", _jsx(_components.code, {
-        children: "MISMATCH"
-      }), "; only confident matches are tracked."]
+      children: "Problem"
     }), "\n", _jsx(_components.p, {
-      children: "This is a deliberately limited rule set, not an LLM or a general product-identity engine. Missing attributes and unfamiliar editions still require review."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/padel-price/search-matching.png",
-      alt: "Tokopedia search results with interpreted NOX product attributes and Match or Uncertain labels on seller listings",
-      caption: "Search onboarding shows the interpreted product identity and why listings receive their classifications before tracking.",
-      fit: "contain"
-    }), "\n", _jsx(_components.h2, {
-      children: "Tracking Architecture"
-    }), "\n", _jsx(PadelPriceTrackingFlow, {}), "\n", _jsxs(_components.p, {
-      children: ["The provider boundary keeps marketplace acquisition replaceable, while the current active path remains Tokopedia through ReefAPI. A ", _jsx(_components.code, {
-        children: "CanonicalProduct"
-      }), " represents the racket identity; multiple ", _jsx(_components.code, {
-        children: "MarketplaceListing"
-      }), " records represent seller offers. Provider ID and URL constraints protect listing identity. Each successful observation appends a ", _jsx(_components.code, {
-        children: "PriceSnapshot"
-      }), " instead of replacing the previous price. Listing updates, snapshot creation, and alert evaluation run in a database transaction."]
+      children: "Internal applications needed a common integration boundary for multiple notification channels while preserving a distinction that synchronous integrations often blur: an API request accepted for processing is not yet a successfully delivered message."
     }), "\n", _jsx(_components.p, {
-      children: "Tracking intent lives in PostgreSQL. BullMQ job schedulers and Redis move recurring searches to a separate worker; a per-product deduplication key prevents equivalent pending refresh jobs. The Next.js dashboard reads the persisted products, listings, prices, rules, and notification states."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/padel-price/product-detail.png",
-      alt: "NOX AT10 product detail showing a selected seller listing's chart, live price, and matched listings",
-      caption: "The chart follows one selected listing, not a market-wide historical minimum. Dashed history is synthetic demo data; live observations are shown separately.",
-      fit: "contain"
+      children: "Provider calls can be slow or temporarily fail. Recipient lists and attachments need bounds before delivery, and Telegram requires a verified recipient-to-chat relationship. As internal workflows expanded to support approvals through Telegram, the gateway also needed to capture approver decisions safely in chat without taking over business workflow rules, allowing unauthorized clicks, or forwarding duplicate decisions during retries or double-taps."
     }), "\n", _jsx(_components.h2, {
-      children: "Alerts & Delivery State"
-    }), "\n", _jsxs(_components.p, {
-      children: ["Target-price, percentage-drop, and any-drop rules evaluate against each listing's previous live observation. A triggered rule creates a deduplicated ", _jsx(_components.code, {
-        children: "NotificationEvent"
-      }), " alongside its snapshot. Delivery then moves through explicit pending, sending, sent, failed, or skipped states. Telegram credentials are optional for the local application; missing credentials produce a visible skipped state rather than a claimed send."]
-    }), "\n", _jsx(Figure, {
-      src: "/projects/padel-price/alerts.png",
-      alt: "PadelPrice alert rules and recent notification panel showing an enabled target-price rule and a sent event",
-      caption: "Rules and delivery history remain visible on the product page. The shown sent event is a local verification, not evidence of continuous production operation.",
-      fit: "contain"
+      children: "Architecture"
+    }), "\n", _jsx(NotificationProcessingFlow, {}), "\n", _jsxs(_components.p, {
+      children: ["Accepted Email and Telegram requests return ", _jsx(_components.code, {
+        children: "202 Accepted"
+      }), " only after a traceable record and queue job exist. Separate Email and Telegram workers call their providers and update the same persistent record with the final state. This keeps caller latency independent from provider response time while making the API contract honest."]
     }), "\n", _jsx(_components.h2, {
-      children: "Data-Source & Demo Boundaries"
+      children: "Interactive Telegram Approvals"
     }), "\n", _jsx(_components.p, {
-      children: "I investigated Blibli and Lazada without enabling them as tracking sources. Direct Blibli access encountered marketplace verification; a third-party API returned search and detail data, but I could not independently verify current price accuracy, price meaning, freshness, or repeatability. Keeping that integration experimental protects the meaning of the stored history."
+      children: "To let staff act on approval requests directly from Telegram without turning the gateway into a workflow monolith, the integration splits ownership cleanly. Calling applications retain business rules, approver eligibility, and final workflow state. The gateway owns delivery, private identity verification, interactive state locking, and reliable forwarding of the recorded decision using an opaque request reference."
+    }), "\n", _jsx(TelegramApprovalFlow, {}), "\n", _jsx(_components.h3, {
+      children: "Safe two-step interaction and verified identity"
+    }), "\n", _jsx(_components.p, {
+      children: "Approval requests are deduplicated per calling application so retries never create duplicate Telegram prompts, and every message includes an HTTPS fallback link back to the originating application. Actions require a deliberate second step: approving asks for an inline confirmation, while rejecting prompts a structured reply tied to the exact private chat and message, with cancellation supported at any point."
+    }), "\n", _jsx(_components.p, {
+      children: "To prevent spoofing or stale links, Telegram onboarding binds both the private chat and sender identity under versioned, unique active bindings. Every button tap or rejection reply re-verifies that the private chat, sender, message, and current binding version still match. If an administrator updates or revokes a user's registration, outstanding approval buttons fail closed and direct the user back to the source application."
+    }), "\n", _jsx(_components.h3, {
+      children: "Duplicate prevention, expiry, and reconciliation"
+    }), "\n", _jsx(_components.p, {
+      children: "Double-taps, expired prompts, and network timeouts are common failure points in chat-based approvals. Transactional row locking ensures at most one decision is frozen before forwarding begins, and expired requests are rejected cleanly at delivery and interaction time without waiting for a background cleanup job."
+    }), "\n", _jsx(_components.p, {
+      children: "Outbound forwarding and Telegram message updates run on separate lease-protected workers. Before retrying an uncertain or timed-out forwarding attempt, the worker checks decision status with the calling application first so transient network errors do not submit the same approval twice. Once an outcome is confirmed, the original Telegram message buttons are replaced with the final status and fallback link, followed by at most one confirmation reply."
+    }), "\n", _jsx(_components.h2, {
+      children: "Engineering Decisions"
+    }), "\n", _jsx(_components.h3, {
+      children: "Persist state around queue boundaries"
+    }), "\n", _jsx(_components.p, {
+      children: "Validation failures are recorded before queueing; valid work receives a queued record before enqueue. Queue job IDs connect Redis work to MySQL history so enqueue failures, delivery failures, removed jobs, and stale queued records reconcile into explicit states instead of remaining ambiguous."
+    }), "\n", _jsx(_components.h3, {
+      children: "Bound provider pressure and recover transient failures"
+    }), "\n", _jsx(_components.p, {
+      children: "Channel workers apply concurrency limits, configurable rate limits, and exponential backoff retries. Failed notification jobs remain observable, and authenticated operators can retry eligible records or rebuild recoverable work from persisted state when a queue job no longer exists."
+    }), "\n", _jsx(_components.h3, {
+      children: "Harden caller boundaries and delivery safety"
+    }), "\n", _jsx(_components.p, {
+      children: "Calling applications authenticate with hashed API keys managed through an admin view with per-client log attribution. Development delivery safeguards execute inside the workers so queued test jobs cannot reach real recipients and test approvals are never forwarded to source systems. Email delivery also partitions recipient lists to skip malformed or duplicate addresses with explicit partial-delivery reporting, and Telegram supports private document uploads with key-based deduplication while omitting sensitive file contents and captions from logs."
+    }), "\n", _jsx(_components.h2, {
+      children: "Operational Visibility"
+    }), "\n", _jsx(_components.p, {
+      children: "The dashboard aggregates period totals and daily trends from notification records. Operators inspect Email and Telegram states, search and export logs, monitor queues, retry eligible failures, and review Telegram approvals in a dedicated read-only monitoring view that redacts raw decision payloads, callback tokens, and internal reference details. Ordered shutdown stops new HTTP work, pauses local processors, stops bot polling, and closes Redis and MySQL connections."
     }), "\n", _jsxs(_components.p, {
-      children: ["Because PadelPrice runs locally, its portfolio charts also need an honest demonstration path. A deterministic seed creates 14 days of synthetic observations across five products and 18 listing histories. ", _jsx(_components.code, {
-        children: "PriceSnapshot.source"
-      }), " distinguishes ", _jsx(_components.code, {
-        children: "DEMO"
-      }), " from ", _jsx(_components.code, {
-        children: "LIVE"
-      }), ", with demo flags on seed-only products and listings. The seed and reset paths preserve live observations; demo history does not trigger alerts or Telegram delivery."]
-    }), "\n", _jsx(Callout, {
-      children: _jsx(_components.p, {
-        children: "PadelPrice is a local portfolio project. Synthetic history demonstrates the tracking experience; it is not a record of marketplace prices observed on those dates."
-      })
+      children: ["The visible 30-day production sample contains ", _jsx(_components.strong, {
+        children: "96,562 sent Email events"
+      }), ", ", _jsx(_components.strong, {
+        children: "646 failed Email events"
+      }), ", ", _jsx(_components.strong, {
+        children: "95 validation errors"
+      }), ", and ", _jsx(_components.strong, {
+        children: "560 Telegram events"
+      }), ". These figures demonstrate production use of the notification gateway without implying unique users, perfect delivery, permanent monthly volume, or measured Telegram approval volume."]
     })]
   });
 }

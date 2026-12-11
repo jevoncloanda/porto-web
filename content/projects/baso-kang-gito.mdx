@@ -1,0 +1,162 @@
+---
+title: "Baso Kang Gito"
+subtitle: "Offline-first bookkeeping and multi-device operations for a family food business"
+summary: "A production Android bookkeeping app, sync backend, and self-hosted APK release pipeline actively used in daily operations by a family bakso business."
+year: 2026
+type: client
+category: "Mobile & Full Stack"
+role: "Sole developer — Android, backend & operations"
+period: "Oct – Nov 2026"
+featured: true
+featuredOrder: 3
+confidential: false
+placeholder: false
+order: 0
+stack:
+  - "Kotlin"
+  - "Jetpack Compose"
+  - "Material 3"
+  - "Room"
+  - "WorkManager"
+  - "Node.js"
+  - "TypeScript"
+  - "Fastify"
+  - "Kysely"
+  - "PostgreSQL"
+  - "Docker"
+  - "GitHub Actions"
+cover: /projects/baso-kang-gito/cover.png
+coverAlt: "Baso Kang Gito brand mark paired with three live Android bookkeeping screens: Pelanggan & Bon customer debt list, Buku Harian daily journal, and Rekap Bulanan monthly financial recap"
+---
+
+## Overview
+
+Baso Kang Gito (*Buku Harian*) is a production Android application and backend bookkeeping system built for a real Indonesian family bakso business and actively used in daily operations. I designed, built, and deployed the full system end to end: the offline-first Android app, the Fastify and PostgreSQL sync backend, the self-hosted VPS infrastructure, and the private APK update pipeline.
+
+The system replaces paper notebooks and scattered messages with a calm, bilingual bookkeeping tool tailored for non-technical family operators working across phones and tablets.
+
+## Business Problem
+
+Running daily books for a busy food stall creates practical problems that generic finance apps rarely fit cleanly:
+
+- **Sales and cash happen on different days.** Walk-in customers pay in cash, bank transfer, partial installments, or on credit (*bon*). Delivery platforms pay net earnings after commission on a later settlement date. Recording a later payout as a new sale would double-count revenue.
+- **Ingredient costs need item-level clarity.** Morning market trips involve multiple ingredients at shifting prices. Recording only a single lump sum hides how much the business spends on meat, noodles, or packaging each month.
+- **Connectivity is uneven and multiple people record entries.** Family operators need entries to save immediately offline on phones and tablets, then synchronize reliably without silently overwriting one another's work.
+- **Usability matters as much as correctness.** The interface uses plain Bahasa Indonesia (with an offline English option), generous touch targets, readable text up to twice the normal font scale, and adaptive split-pane tablet layouts.
+
+## Built for Daily Operations
+
+### Separating revenue from cash received
+
+Direct sales record cash, transfers, partial payments, or unpaid customer tabs. Delivery channels (including separate GoFood accounts alongside GrabFood and ShopeeFood) record net daily totals after platform fees and stay marked unsettled until payout arrives, linking cash settlements back to the original sales without inflating revenue.
+
+### Customer debt (*Pelanggan & Bon*)
+
+Unpaid or partially paid walk-in sales link to a reusable customer directory while preserving the customer's name on historical records. Operators can review each customer's open balance, record full or partial installments, and rely on built-in checks that block overpayments while keeping tabs payable even for archived customers.
+
+<MobileScreenShowcase
+  label="Daily operations · Indonesian UI with synthetic data"
+  title="Clear daily summaries and customer credit views keep sales revenue, cash received, and open tabs easy to track."
+  columns={3}
+  screens={[
+    {
+      src: "/projects/baso-kang-gito/buku-harian.png",
+      alt: "Baso Kang Gito Buku Harian daily journal screen in Indonesian showing daily net sales, cash received, shopping totals, and channel breakdown",
+      heading: "Daily Journal (Buku Harian)",
+      note: "Separates net sales, actual cash received, and daily ingredient spend on one calm screen.",
+    },
+    {
+      src: "/projects/baso-kang-gito/pelanggan-bon.png",
+      alt: "Baso Kang Gito Pelanggan & Bon screen listing fictional customers with open tab balances and settled accounts",
+      heading: "Customer Debt (Pelanggan & Bon)",
+      note: "Highlights open customer balances so operators can follow up without flipping through paper ledgers.",
+    },
+    {
+      src: "/projects/baso-kang-gito/detail-pelanggan.png",
+      alt: "Baso Kang Gito customer detail screen showing remaining balance, linked credit sales, prior partial payments, and a button to record payment received",
+      heading: "Customer Detail & Installments",
+      note: "Shows linked credit sales, prior partial payments, and one-tap installment recording.",
+    },
+  ]}
+  caption="Captured on a physical Android device in an isolated debug build using fictional customers and bookkeeping entries. Click any screen to view full size."
+/>
+
+### Multi-line shopping and monthly recaps
+
+Shopping entries capture itemized market purchases backed by a reusable shopping catalog sorted by recency or frequency. Deterministic naming rules let offline devices adding the same ingredient converge automatically without fuzzy auto-merging. Monthly reports combine a daily sales-versus-shopping chart and channel totals with a per-item monthly shopping recap that drills into individual purchase dates.
+
+### Audit-safe edits and voids
+
+Mistakes are corrected transparently rather than erased. Edits, date fixes, and voids require a written reason and preserve before-and-after revision history, while voiding a paid sale requires explicit confirmation for its linked payments.
+
+<MobileScreenShowcase
+  label="Shopping & monthly reporting · synthetic data"
+  title="Itemized market purchases roll up automatically into monthly financial summaries and per-ingredient spending reports."
+  columns={3}
+  screens={[
+    {
+      src: "/projects/baso-kang-gito/detail-belanja.png",
+      alt: "Baso Kang Gito shopping detail screen listing itemized ingredients such as beef, noodles, greens, and packaging alongside edit, date-fix, and void controls",
+      heading: "Itemized Shopping & Audit Actions",
+      note: "Captures ingredient line items with explicit controls for reason-logged edits, date fixes, and voids.",
+    },
+    {
+      src: "/projects/baso-kang-gito/rekap-bulanan.png",
+      alt: "Baso Kang Gito Rekap Bulanan monthly recap showing net sales minus shopping, total sales, shopping spend, cash received, and a daily bar chart",
+      heading: "Monthly Recap (Rekap Bulanan)",
+      note: "Combines monthly sales, ingredient spend, cash received, and a daily sales-versus-shopping chart.",
+    },
+    {
+      src: "/projects/baso-kang-gito/rekap-belanja-bulanan.png",
+      alt: "Baso Kang Gito Rekap Belanja Bulanan screen breaking down monthly spending across individual ingredients from the reusable shopping catalog",
+      heading: "Monthly Shopping Recap",
+      note: "Totals monthly spending per ingredient so cost changes across meat, noodles, and supplies stay visible.",
+    },
+  ]}
+  caption="Genuine Android captures from the same synthetic multi-day dataset showing consistent monthly totals across reports."
+/>
+
+## Architecture & Multi-Device Reliability
+
+<BasoSyncArchitecture />
+
+Every sale, payment, or shopping trip writes directly to local Room storage first, paired with a transactional outbox that syncs in the background through Fastify and PostgreSQL. Uploads respect record dependencies so a sale never reaches the server before a newly created customer or catalog item.
+
+To protect financial accuracy across devices, the backend enforces transactional allocation rules and optimistic version checks rather than silent last-write-wins updates. Database validation prevents over-allocated payments, duplicate submissions, and active payments attached to voided sales. If two devices edit the same record offline, the app preserves both versions and lets the operator choose whether to keep the server record or reopen local changes. Unfinished forms also save continuously as local drafts so rotation, PIN re-lock, or app restarts never drop half-entered transactions.
+
+Because multiple family members share operational access, devices authenticate with hardware-backed credentials and join through an admin-approved 6-digit pairing code. On-device access is protected by a PIN with restart-resistant throttling that never wipes business records, complemented by passphrase-encrypted portable backups and automated server backup restore drills.
+
+## Self-Hosted Deployment & Verified Updates
+
+The backend and release portal run on a self-hosted VPS using Docker Compose behind Caddy and Cloudflare, with automated GitHub Actions deployment. Because the app is distributed privately to family devices outside Google Play, updating safely without losing local records was a critical operational requirement.
+
+<Figure
+  src="/projects/baso-kang-gito/download-portal.png"
+  alt="Baso Kang Gito self-hosted Indonesian Android APK download portal showing release version, release date, changelog notes, and step-by-step update instructions"
+  caption="Self-hosted Indonesian APK download portal with clear instructions reminding operators to install updates in place without uninstalling the app."
+  width={1280}
+  height={1543}
+  fit="contain"
+  fullSize
+/>
+
+Release APKs are signed locally, published atomically to the download portal with cache-busted assets, and verified live across Cloudflare. When a schema change requires a newer client (such as adding new delivery channels), the backend can enforce a minimum supported version after the new release is ready. The Android app then prompts operators to update in place, downloads the APK from the pinned release origin, verifies both the file hash and cryptographic APK signing certificate, and hands the verified installer to Android.
+
+<MobileScreenShowcase
+  label="In-app update gate · genuine Android screen"
+  title="Mandatory update prompts guide operators to install in place while reassuring them that unsynced records remain safe."
+  columns={2}
+  screens={[
+    {
+      src: "/projects/baso-kang-gito/update-required-android.png",
+      alt: "Baso Kang Gito Android screen displaying Aplikasi perlu diperbarui with guidance not to uninstall the app and buttons to update or check again",
+      heading: "Required Update Gate",
+      note: "Verifies the APK hash and signing certificate before installing over the existing app.",
+    },
+  ]}
+  caption="Genuine dark-mode Android capture of the in-app update-required gate."
+/>
+
+## Status
+
+Baso Kang Gito is deployed and used in daily family operations across Android phones and tablets, supported by automated backend deployments, verified private APK releases, and regular backup checks. To protect business privacy, no revenue figures, customer counts, or operational metrics are published.

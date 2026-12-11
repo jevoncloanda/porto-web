@@ -29,3 +29,6 @@ yarn-error.log*
 /dist/
 .vinext/
 .wrangler/
+
+# internal extraction staging (does not untrack previously tracked files)
+content/extraction/

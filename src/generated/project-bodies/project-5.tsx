@@ -4,98 +4,166 @@
 import {Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";
 function _createMdxContent(props) {
   const _components = {
+    code: "code",
     h2: "h2",
+    h3: "h3",
     p: "p",
     ...props.components
-  }, {Figure, ReservationFlow, SegmentOccupancy} = _components;
+  }, {Figure, MobileScreenShowcase, PorosArchitectureFlow} = _components;
   if (!Figure) _missingMdxReference("Figure", true);
-  if (!ReservationFlow) _missingMdxReference("ReservationFlow", true);
-  if (!SegmentOccupancy) _missingMdxReference("SegmentOccupancy", true);
+  if (!MobileScreenShowcase) _missingMdxReference("MobileScreenShowcase", true);
+  if (!PorosArchitectureFlow) _missingMdxReference("PorosArchitectureFlow", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
     }), "\n", _jsx(_components.p, {
-      children: "TAYO is a bus-booking application where passengers search scheduled trips, choose boarding and destination stops, and reserve a seat. An operations UI manages routes, buses, trips, and booking status. The engineering challenge is keeping seat availability correct across both route segments and competing requests."
+      children: "Poros brings personal finance, monthly budgets, recurring subscriptions, scheduling, reminders, and a personal media library into one offline-first Android workspace. I designed and built the native Android application first so daily tracking works without connectivity, then added an optional self-hosted sync server, private calendar feeds, and a web companion for desktop access."
+    }), "\n", _jsx(_components.p, {
+      children: "The core product goal was speed and trust: everyday entries should take seconds from the home screen, financial numbers should stay exact across currencies, and personal data should remain owned by the user rather than locked inside a third-party service."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Native Android UI · sample data",
+      title: "Dark and light surfaces built on an Obsidian & Electric Indigo design system, paired with one-tap Quick Add.",
+      columns: 3,
+      screens: [{
+        src: "/projects/poros/today-dark.png",
+        alt: "Poros Today screen in dark mode showing daily priorities, monthly IDR budget progress with Rp1.810.000 spent and Rp2.690.000 remaining, and upcoming events",
+        heading: "Today (Dark)",
+        note: "Brings daily priorities, monthly budget progress, and upcoming events onto one screen."
+      }, {
+        src: "/projects/poros/quick-add-dark.png",
+        alt: "Poros Quick Add modal sheet offering Expense, Reminder, Event, Income, Transfer, Subscription, and Library shortcuts",
+        heading: "Quick Add",
+        note: "A single action sheet reaches every expense, reminder, event, and media entry flow."
+      }, {
+        src: "/projects/poros/today-light.png",
+        alt: "Poros Today screen in light mode with soft lavender canvas, high-contrast Electric Indigo accent, and matching IDR budget summary",
+        heading: "Today (Light)",
+        note: "Matching light palette with tabular figures for financial and schedule readability."
+      }],
+      caption: "Captured on a physical Android device in an isolated development build using synthetic IDR sample data. Click any screen to view full size."
+    }), "\n", _jsx(_components.h2, {
+      children: "Problem"
+    }), "\n", _jsx(_components.p, {
+      children: "Personal routines usually split across four or five separate tools: an expense tracker, a subscription sheet, a calendar, a reminder list, and media logs. Switching between apps adds friction to small daily habits like recording lunch or checking which renewals fall due before payday."
+    }), "\n", _jsx(_components.p, {
+      children: "I wanted a single personal system that works immediately offline, keeps financial math accurate, captures routine spending from the Android launcher, and still supports optional desktop access and calendar integration without giving up data ownership."
+    }), "\n", _jsx(_components.h2, {
+      children: "Core Capabilities"
+    }), "\n", _jsx(_components.h3, {
+      children: "Finances, budgets, and subscriptions"
+    }), "\n", _jsx(_components.p, {
+      children: "Poros tracks income, expenses, and transfers using exact integer minor-unit accounting with strict currency separation and no implicit exchange conversion. Users can set monthly overall and category budgets, or track spending against a monthly budget without setting up bank accounts first."
+    }), "\n", _jsx(_components.p, {
+      children: "Recurring subscriptions stay intentionally separate from the transaction ledger. Forecasts show upcoming renewals and annualized costs per currency without creating fake balances; recording a payment creates the expense and advances the next due date together, with atomic correction and undo if a payment was logged by mistake."
+    }), "\n", _jsx(_components.h3, {
+      children: "Schedule, reminders, and personal media"
+    }), "\n", _jsx(_components.p, {
+      children: "Events and recurring reminders share agenda, week, and month views with time-zone support and completion tracking that stays accurate even when a repeating schedule is edited. On-device notifications reconcile through a lightweight alarm schedule rather than a persistent background service and clear automatically once an item is completed, paid, or deleted."
+    }), "\n", _jsx(_components.p, {
+      children: "An offline media library tracks books, games, movies, and TV series with media-specific progress fields, ratings, and locally stored cover art."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Core domains · sample data",
+      title: "Finances, subscriptions, schedules, and personal media share one visual language and layout hierarchy.",
+      columns: 2,
+      screens: [{
+        src: "/projects/poros/money-dark.png",
+        alt: "Poros Money screen showing IDR account balance, monthly income and expense totals, and overall and category budget progress bars",
+        heading: "Money & Budgets",
+        note: "Total balances by currency, monthly income and spending, and overall or category limits."
+      }, {
+        src: "/projects/poros/subscriptions-dark.png",
+        alt: "Poros Subscriptions screen displaying estimated IDR and USD monthly commitments and upcoming renewal dates",
+        heading: "Subscriptions",
+        note: "Monthly and annual recurring commitments per currency, separated from recorded spending."
+      }, {
+        src: "/projects/poros/schedule-dark.png",
+        alt: "Poros Schedule month calendar grid with day activity dots, event and reminder filters, and selected-day agenda",
+        heading: "Schedule",
+        note: "Month overview with activity indicators, event and reminder filters, and day agenda."
+      }, {
+        src: "/projects/poros/library-dark.png",
+        alt: "Poros Library screen listing tracked books, games, movies, and series with progress bars and media category filters",
+        heading: "Media Library",
+        note: "Offline tracking for books, games, movies, and series with progress updates."
+      }],
+      caption: "Genuine Android screenshots captured with synthetic data across the four primary domain tabs."
+    }), "\n", _jsx(_components.h2, {
+      children: "Home Screen Widgets"
+    }), "\n", _jsx(_components.p, {
+      children: "To remove the friction of opening a full app for small daily purchases, I built four Jetpack Glance widgets that read directly from local storage and refresh when records or dates change. The Quick Expense widget lets users log common purchases like transit, coffee, or lunch in one tap, or enter a custom amount, with a short undo window."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Home-screen widgets · dark mode",
+      title: "Four Android widgets surface budgets, daily priorities, upcoming items, and one-tap expense entry on the launcher.",
+      variant: "widget",
+      aspectRatio: "860 / 468",
+      screens: [{
+        src: "/projects/poros/widget-quick-expense.png",
+        alt: "Poros Quick Expense Android widget showing Transit, Lunch, and Coffee preset amounts alongside a Custom Amount tile",
+        heading: "Quick Expense",
+        note: "One-tap spending presets plus custom amount entry and timed undo."
+      }, {
+        src: "/projects/poros/widget-budget-tracker.png",
+        alt: "Poros Monthly Budget Android widget showing remaining IDR balance, progress bar, spent amount, and limit",
+        heading: "Budget Tracker",
+        note: "Tracks remaining monthly budget and jumps straight to budget management."
+      }, {
+        src: "/projects/poros/widget-today-overview.png",
+        alt: "Poros Today Overview widget showing the current date, next scheduled event, and monthly remaining budget",
+        heading: "Today Overview",
+        note: "Combines the current date, next event, and remaining budget at a glance."
+      }, {
+        src: "/projects/poros/widget-upcoming-schedule.png",
+        alt: "Poros Upcoming Schedule widget showing Today's Design review event and Tomorrow's Music subscription renewal forecast",
+        heading: "Upcoming Schedule",
+        note: "Shows upcoming events alongside forecasted subscription renewals."
+      }],
+      caption: "Dark-mode widget previews shipped in the Android app using sample amounts."
+    }), "\n", _jsx(_components.h2, {
+      children: "Architecture & Cloud Sync"
+    }), "\n", _jsx(PorosArchitectureFlow, {}), "\n", _jsx(_components.p, {
+      children: "Android remains offline-first by default. Local storage runs on Room with explicit schema migrations, bundled Inter typography with tabular numerals, and separate development and release app variants so testing never touches personal data. Offline users can export and restore portable JSON backups verified with integrity checksums through Android's file picker."
+    }), "\n", _jsxs(_components.p, {
+      children: ["When cloud sync is enabled, every local edit writes to a transactional outbox and syncs through a Fastify and PostgreSQL API using idempotent operation receipts. Mobile sessions protect refresh tokens with hardware-backed Android Keystore encryption and single-use rotation, while the installable React web companion authenticates through secure ", _jsx(_components.code, {
+        children: "HttpOnly"
+      }), " cookies and keeps synchronized records in memory rather than browser storage. Users can also enable a private read-only iCalendar feed for external calendar apps without exposing personal notes, locations, or financial amounts."]
     }), "\n", _jsx(Figure, {
-      src: "/projects/tayo/segment-selection.webp",
-      alt: "TAYO boarding selection in Jakarta with destination choices in Bandung, Cirebon, and Semarang",
-      caption: "A trip has ordered stops. Passengers reserve a journey between two stops, rather than the entire route. All shown trips and bookings use fictional demo data.",
-      fit: "contain"
-    }), "\n", _jsx(_components.h2, {
-      children: "A Seat Belongs to a Segment"
-    }), "\n", _jsx(_components.p, {
-      children: "A single occupied flag would waste capacity: a passenger getting off in Bandung should not prevent another from using that seat onward to Semarang. TAYO compares ordered stop intervals. Adjacent journeys are valid; intervals that share any stretch of the route conflict. Pending and confirmed bookings both occupy inventory; cancelled bookings do not."
-    }), "\n", _jsx(SegmentOccupancy, {
-      title: "Seat A1 can serve two adjacent journeys on the same trip.",
-      stops: ["Jakarta", "Bandung", "Cirebon", "Semarang"],
-      journeys: [{
-        label: "Passenger A · seat A1",
-        from: 0,
-        to: 1,
-        outcome: "Valid booking"
-      }, {
-        label: "Passenger B · seat A1",
-        from: 1,
-        to: 3,
-        outcome: "Valid adjacent reuse"
-      }, {
-        label: "Another request · seat A1",
-        from: 0,
-        to: 2,
-        outcome: "Rejected: overlaps",
-        conflict: true
-      }]
-    }), "\n", _jsx(_components.p, {
-      children: "The same overlap rule applies to active holds. A seat must also belong to the trip's bus, both stops must belong to its route, and the destination must follow the boarding stop. Availability shown in the browser is a snapshot; the write path validates the current database state again."
-    }), "\n", _jsx(_components.h2, {
-      children: "The Database Makes the Decision"
-    }), "\n", _jsx(_components.p, {
-      children: "Two passengers can see the same available seat before either submits a request. Checking availability and then inserting separately would leave a race. TAYO's Go/Gin API delegates to services and repositories; the repository makes the occupancy decision inside a PostgreSQL transaction."
-    }), "\n", _jsx(ReservationFlow, {
-      title: "Competing requests for the same trip and seat are serialized before checking occupancy.",
-      steps: [{
-        title: "Two passengers · Go API",
-        detail: "Validate the request and derive user identity from the authenticated session."
-      }, {
-        title: "Shared PostgreSQL advisory lock",
-        detail: "Every hold or booking claim acquires the transaction-scoped lock for its trip and seat. A competing claim waits."
-      }, {
-        title: "Validate segment + current occupancy",
-        detail: "Check route order, bus membership, pending or confirmed bookings, and unexpired holds for overlap."
-      }, {
-        title: "Commit one decision",
-        detail: "Create a hold or booking when available; reject an overlapping claim. Hold conversion, booking, and retry mapping commit together."
-      }]
-    }), "\n", _jsx(_components.p, {
-      children: "The lock is deliberately scoped to the physical seat on a trip, even when requests concern different segments. This keeps one occupancy decision understandable at the cost of serializing those requests. It relies on every inventory-changing path using the same locking rule, including admin reconfirmation."
-    }), "\n", _jsx(_components.p, {
-      children: "Booking creation also takes a user-scoped idempotency lock before the seat lock. A retry with the same key and payload returns the original booking instead of allocating again; reusing the key for a different payload is rejected. The frontend retains the confirmation key for the current hold while retrying."
-    }), "\n", _jsx(_components.h2, {
-      children: "A Hold Is Temporary, a Booking Is Durable"
-    }), "\n", _jsx(_components.p, {
-      children: "Selecting a seat creates a temporary hold for the chosen segment. PostgreSQL assigns its expiry and returns server time; the browser countdown is feedback, not the authority for reservation validity. The default hold lasts five minutes."
+      src: "/projects/poros/web-today.png",
+      alt: "Poros Web companion desktop Today view synced with Poros Cloud, showing daily action priorities, Rp1.810.000 spent against a Rp4.500.000 monthly budget, and upcoming events",
+      caption: "Poros Web companion Today dashboard displaying the same synthetic dataset synced from the Android development build.",
+      width: 1280,
+      height: 860,
+      fit: "contain",
+      fullSize: true
     }), "\n", _jsx(Figure, {
-      src: "/projects/tayo/seat-hold.webp",
-      alt: "TAYO route segment and seat map showing selected seat C2, a five-minute hold countdown, and Confirm booking",
-      caption: "The selected seat is protected during confirmation. Other passengers cannot claim an overlapping segment while this hold remains active.",
-      fit: "contain"
-    }), "\n", _jsx(_components.p, {
-      children: "Confirmation checks ownership, status, expiry, and occupancy under the seat lock, then creates a pending booking and marks the hold converted in the same transaction. Confirming a hold does not mean payment or admin approval: admins separately confirm or cancel bookings."
-    }), "\n", _jsx(_components.p, {
-      children: "Expired holds stop blocking inventory through database-time filtering, without waiting for a cleanup job. The UI clears the selection, refreshes availability, and asks the passenger to choose again. Released holds also free inventory; stale or competing requests receive explicit recovery messages."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/tayo/booking-detail.webp",
-      alt: "Successful TAYO demo booking for seat C2 from Jakarta to Semarang, showing pending status, departure, arrival, and price",
-      caption: "A successful hold conversion creates one durable pending booking. The receipt distinguishes that state from later admin confirmation.",
-      fit: "contain"
+      src: "/projects/poros/web-money.png",
+      alt: "Poros Web companion desktop Money view showing IDR account balances, monthly income and expenses, overall and category budgets, and recent transactions",
+      caption: "Poros Web Money view mirroring exact IDR account balances, category budgets, and recent activity on desktop.",
+      width: 1280,
+      height: 860,
+      fit: "contain",
+      fullSize: true
     }), "\n", _jsx(_components.h2, {
-      children: "Proof & Current Scope"
+      children: "Key Engineering Challenges"
+    }), "\n", _jsx(_components.h3, {
+      children: "Keeping financial math exact across platforms"
     }), "\n", _jsx(_components.p, {
-      children: "PostgreSQL integration tests cover adjacent reuse, overlapping races, concurrent requests with the same idempotency key, active and expired holds, confirmation races, and expiry boundaries. The backend suite and vet passed locally against an isolated PostgreSQL database during extraction. GitHub Actions is configured to run backend checks with PostgreSQL 17; no remote CI result is claimed."
+      children: "Floating-point rounding and silent integer overflow can quietly distort long-term balances. Poros stores money as integer minor units across Android, PostgreSQL, and the web client, validates balance arithmetic before committing writes, and computes recurring subscription cost equivalents with exact rational fractions rounded once per currency."
+    }), "\n", _jsx(_components.h3, {
+      children: "Syncing offline changes without silent data loss"
     }), "\n", _jsx(_components.p, {
-      children: "Session handling uses HttpOnly cookies, validated JWT access tokens, and rotating refresh tokens stored as SHA-256 digests. Health and database-readiness endpoints, request IDs, and structured request logs support runtime diagnosis. These support the booking flow without replacing its transaction-level correctness checks."
+      children: "Naive last-write-wins syncing is dangerous for personal finance. Poros uses version-checked operations and explicit conflict review so competing edits ask the user whether to keep local changes or accept the cloud state. Connecting a populated phone to an already populated cloud account also stops for explicit reconciliation rather than silently merging two ledgers."
+    }), "\n", _jsx(_components.h3, {
+      children: "Consistent recurrence across Android, web, and calendar feeds"
     }), "\n", _jsx(_components.p, {
-      children: "TAYO currently demonstrates the reservation workflow in a local environment. Payment and ticket resale are not implemented. The screenshots use the existing fictional operational seed; they do not represent customers, production traffic, or commercial deployment."
+      children: "Anchored calendar math preserves billing and reminder dates across short months and leap years, while matching daylight-saving rules across Android, the sync server, and the web client keep local alerts, web views, and exported calendar feeds aligned."
+    }), "\n", _jsx(_components.h3, {
+      children: "Separating device-local state from synced data"
+    }), "\n", _jsx(_components.p, {
+      children: "Notification delivery history, widget presets, appearance settings, and locally resized cover images stay strictly on each device. Keeping them outside cloud sync prevents duplicate alerts across devices and keeps synchronized data deterministic."
+    }), "\n", _jsx(_components.h2, {
+      children: "Status"
+    }), "\n", _jsx(_components.p, {
+      children: "Poros is built and running across its native Android app, cloud sync API, private calendar feed, and installable web client, supported by automated Android unit, instrumented, and server integration tests. It is a personal system designed for solo daily use, so no public user counts or commercial metrics are claimed."
     })]
   });
 }

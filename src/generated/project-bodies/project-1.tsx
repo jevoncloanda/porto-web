@@ -4,72 +4,67 @@
 import {Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";
 function _createMdxContent(props) {
   const _components = {
-    code: "code",
     h2: "h2",
-    h3: "h3",
+    li: "li",
     p: "p",
     strong: "strong",
+    ul: "ul",
     ...props.components
-  }, {EvidenceCallout, Figure, NotificationProcessingFlow} = _components;
-  if (!EvidenceCallout) _missingMdxReference("EvidenceCallout", true);
-  if (!Figure) _missingMdxReference("Figure", true);
-  if (!NotificationProcessingFlow) _missingMdxReference("NotificationProcessingFlow", true);
+  }, {Callout, EmailMigrationLifecycle, EmailMigrationPreview} = _components;
+  if (!Callout) _missingMdxReference("Callout", true);
+  if (!EmailMigrationLifecycle) _missingMdxReference("EmailMigrationLifecycle", true);
+  if (!EmailMigrationPreview) _missingMdxReference("EmailMigrationPreview", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
     }), "\n", _jsx(_components.p, {
-      children: "I designed and implemented Notification Center as a shared gateway for internal applications that need to send Email or Telegram notifications. Calling applications use one validated API boundary; provider work happens asynchronously; operators retain one durable place to inspect delivery state and failures."
-    }), "\n", _jsx(EvidenceCallout, {
-      value: "≈100K",
-      label: "notification events / month",
-      detail: "Operating-volume estimate across Email and Telegram events. It is not a count of unique recipients, a guaranteed monthly total, or a claim that every event succeeds."
-    }), "\n", _jsx(Figure, {
-      src: "/projects/notification-center/production-dashboard.png",
-      alt: "Notification Center production dashboard showing the last 30 days of Email and Telegram activity, including 96,562 sent email notifications, 646 failed email notifications, 95 email validation errors, and 560 Telegram events",
-      caption: "Approved production dashboard over a 30-day range. Failure and validation states remain visible; no production data was fabricated or altered.",
-      fit: "contain"
+      children: "Email Migration is an internal production application for changing an employee identity from a previous company email domain to a new domain across existing systems. The hard part is not replacing text. It is limiting where data may change, showing an operator the complete affected scope, and preserving evidence for every outcome."
+    }), "\n", _jsx(_components.p, {
+      children: "I identified the affected data locations and defined the primary operator workflow and safety requirements: explicit database, table, and column targeting; preview before execution; conflict handling; exact and delimiter-aware matching; verification; auditing; and recovery. Implementation used AI assistance, including parts of the target-registry structure, JSON matching, audit schema, and the optimistic-concurrency guard."
+    }), "\n", _jsx(EmailMigrationPreview, {}), "\n", _jsx(_components.h2, {
+      children: "The Risk"
+    }), "\n", _jsx(_components.p, {
+      children: "One email identity can appear as an exact field value, a token inside a delimited list, or a property inside nested JSON. A broad domain replacement could touch unrelated text, introduce a duplicate destination identity, or leave several systems in different states after a partial failure."
+    }), "\n", _jsx(_components.p, {
+      children: "The application therefore treats each approved location as an explicit target and each migration as a reviewable, independently verifiable operation."
     }), "\n", _jsx(_components.h2, {
-      children: "Problem"
+      children: "Safety Lifecycle"
     }), "\n", _jsx(_components.p, {
-      children: "Internal applications needed a common integration boundary for multiple notification channels. More importantly, the system had to preserve a distinction that synchronous integrations often blur: an API request accepted for processing is not yet a successfully delivered message."
-    }), "\n", _jsx(_components.p, {
-      children: "Provider calls can be slow or temporarily fail. Recipient and attachment input must be bounded before delivery. Telegram requires a verified recipient-to-chat relationship. Operators also need to trace queue jobs and failures without exposing provider credentials to calling applications."
+      children: "Preview is read-only. The browser supplies the previous identity; the server derives the destination and selects every database location from trusted configuration. Execution is a separate confirmed action and repeats critical checks against current data before mutation."
+    }), "\n", _jsx(EmailMigrationLifecycle, {}), "\n", _jsx(_components.p, {
+      children: "Each target runs in its own database transaction. The update matches both the registered row key and the complete expected value, requires exactly one affected row, then re-reads the data before commit. A failed target rolls back without hiding successful work elsewhere, so the overall result can be success, partial success, or failure."
     }), "\n", _jsx(_components.h2, {
-      children: "Architecture"
-    }), "\n", _jsx(NotificationProcessingFlow, {}), "\n", _jsxs(_components.p, {
-      children: ["Accepted Email work returns ", _jsx(_components.code, {
-        children: "202 Accepted"
-      }), " only after a traceable record and queue job exist. Separate Email and Telegram workers call their providers and update the same persistent record with the final state. This keeps caller latency independent from provider response time while making the API contract honest."]
+      children: "One Intent, Three Storage Shapes"
+    }), "\n", _jsxs(_components.ul, {
+      children: ["\n", _jsxs(_components.li, {
+        children: [_jsx(_components.strong, {
+          children: "Exact values"
+        }), " compare and replace one complete identity."]
+      }), "\n", _jsxs(_components.li, {
+        children: [_jsx(_components.strong, {
+          children: "Delimited values"
+        }), " compare trimmed, complete tokens while preserving unrelated tokens and surrounding whitespace."]
+      }), "\n", _jsxs(_components.li, {
+        children: [_jsx(_components.strong, {
+          children: "JSON documents"
+        }), " are parsed and traversed; only complete string values under a registered property are eligible."]
+      }), "\n"]
+    }), "\n", _jsx(_components.p, {
+      children: "Matching is case-insensitive, but never broadens into substring or domain-wide replacement. Destination coexistence and relevant malformed JSON block execution instead of falling back to unsafe text manipulation."
     }), "\n", _jsx(_components.h2, {
-      children: "Engineering Decisions"
-    }), "\n", _jsx(_components.h3, {
-      children: "Persist state around queue boundaries"
-    }), "\n", _jsxs(_components.p, {
-      children: ["Validation failures are recorded before queueing; valid work receives a ", _jsx(_components.code, {
-        children: "queued"
-      }), " record before enqueue. Queue job IDs connect Redis work to MySQL history. Enqueue failure, delivery failure, removed jobs, and stale queued records are reconciled into explicit states instead of remaining ambiguous."]
-    }), "\n", _jsx(_components.h3, {
-      children: "Bound provider pressure and recover transient failures"
+      children: "Audit, Verification & Recovery"
     }), "\n", _jsx(_components.p, {
-      children: "Channel workers use concurrency limits, configurable rate limits, and three attempts with exponential backoff. Failed jobs remain observable. Authenticated operators can retry eligible records; when a Redis job no longer exists, recoverable work can be rebuilt from persisted state."
-    }), "\n", _jsx(_components.h3, {
-      children: "Make recipient onboarding a controlled handoff"
+      children: "The audit trail links a migration header, per-target outcomes, row-level before/after snapshots, and a timeline through one migration ID. Verification occurs before each target commit and checks the expected complete value, removal of the old identity, and format-specific replacement counts."
     }), "\n", _jsx(_components.p, {
-      children: "Telegram registration uses random, expiring, single-use tokens. The server-side access token is stored as a hash and consumed transactionally before a short-lived registration session binds the verified chat."
+      children: "Recovery is deliberate, not a blind cross-system rollback. A dry-run-first operator command uses audited row keys, restores a value only when current data still matches the audited post-migration state, verifies the restoration, and appends new recovery events without rewriting original evidence."
     }), "\n", _jsx(_components.h2, {
-      children: "Operational Visibility"
+      children: "Production Learning"
     }), "\n", _jsx(_components.p, {
-      children: "The dashboard aggregates period totals and daily trends from notification records. Operators can inspect Email and Telegram states, search and export logs, monitor both queues, and retry eligible failures. Ordered shutdown stops new HTTP work, pauses local processors, stops bot polling, then closes Redis and MySQL connections."
-    }), "\n", _jsxs(_components.p, {
-      children: ["The visible 30-day production sample contains ", _jsx(_components.strong, {
-        children: "96,562 sent Email events"
-      }), ", ", _jsx(_components.strong, {
-        children: "646 failed Email events"
-      }), ", ", _jsx(_components.strong, {
-        children: "95 validation errors"
-      }), ", and ", _jsx(_components.strong, {
-        children: "560 Telegram events"
-      }), ". These figures demonstrate production use without implying unique users, perfect delivery, or permanent monthly volume."]
+      children: "The application is deployed and actively used for an organization-wide employee email migration. One migration involving approximately 7,000 rows encountered a SQL/query timeout; investigation led to an indexing improvement for that target. The incident reinforced why production data shape and scale must remain part of migration readiness—not an assumption made from smaller test cases."
+    }), "\n", _jsx(Callout, {
+      children: _jsx(_components.p, {
+        children: "Cross-system atomicity is intentionally not claimed. Independent target transactions, explicit partial outcomes, audit evidence, and controlled recovery make that boundary visible."
+      })
     })]
   });
 }

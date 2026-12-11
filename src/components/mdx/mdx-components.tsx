@@ -4,16 +4,20 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Notice } from "@/components/ui/Notice";
 import {
+  BasoSyncArchitecture,
   EmailMigrationLifecycle,
   EmailMigrationPreview,
   EvidenceCallout,
+  MobileScreenShowcase,
   NotificationProcessingFlow,
   PadelPriceTrackingFlow,
+  PorosArchitectureFlow,
   PortalActionManagement,
   PortalIncidentLifecycle,
   PortalWorkflowMap,
   SegmentOccupancy,
   ReservationFlow,
+  TelegramApprovalFlow,
 } from "@/components/projects/CaseStudyVisuals";
 import { cn } from "@/lib/cn";
 
@@ -146,6 +150,10 @@ export const mdxComponents = {
   Figure,
   Callout,
   EvidenceCallout,
+  MobileScreenShowcase,
+  PorosArchitectureFlow,
+  BasoSyncArchitecture,
+  TelegramApprovalFlow,
   EmailMigrationPreview,
   EmailMigrationLifecycle,
   NotificationProcessingFlow,

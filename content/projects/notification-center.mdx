@@ -1,13 +1,14 @@
 ---
 title: "Notification Center"
-subtitle: "Centralized, observable infrastructure for asynchronous delivery"
-summary: "A production gateway for Email and Telegram notifications, separating API acceptance from asynchronous provider delivery through persistent state, queues, workers, and operational monitoring."
+subtitle: "Centralized, observable infrastructure for asynchronous delivery and interactive approvals"
+summary: "A production gateway for Email, Telegram notifications, and interactive Telegram approvals, separating API acceptance from asynchronous delivery, verified user actions, and leased outbound reconciliation."
 year: 2025
 type: professional
 category: "Backend Infrastructure"
 role: "System design, backend & integrations"
+period: "2025 — 2026"
 featured: true
-featuredOrder: 2
+featuredOrder: 1
 confidential: true
 placeholder: false
 order: 1
@@ -26,12 +27,12 @@ coverAlt: "Approved production dashboard showing Email and Telegram activity ove
 
 ## Overview
 
-I designed and implemented Notification Center as a shared gateway for internal applications that need to send Email or Telegram notifications. Calling applications use one validated API boundary; provider work happens asynchronously; operators retain one durable place to inspect delivery state and failures.
+I designed and implemented Notification Center as a shared gateway for internal applications that send Email or Telegram notifications, and later extended it to support interactive Telegram approvals. Calling applications use one validated API boundary; delivery and approval callbacks run asynchronously behind persistent state and queues; operators retain one durable place to inspect outcomes and failures.
 
 <EvidenceCallout
   value="≈100K"
   label="notification events / month"
-  detail="Operating-volume estimate across Email and Telegram events. It is not a count of unique recipients, a guaranteed monthly total, or a claim that every event succeeds."
+  detail="Operating-volume estimate across baseline Email and Telegram notification events. It is not a count of unique recipients, a guaranteed monthly total, a claim that every event succeeds, or a measure of Telegram approval volume."
 />
 
 <Figure
@@ -43,33 +44,50 @@ I designed and implemented Notification Center as a shared gateway for internal 
 
 ## Problem
 
-Internal applications needed a common integration boundary for multiple notification channels. More importantly, the system had to preserve a distinction that synchronous integrations often blur: an API request accepted for processing is not yet a successfully delivered message.
+Internal applications needed a common integration boundary for multiple notification channels while preserving a distinction that synchronous integrations often blur: an API request accepted for processing is not yet a successfully delivered message.
 
-Provider calls can be slow or temporarily fail. Recipient and attachment input must be bounded before delivery. Telegram requires a verified recipient-to-chat relationship. Operators also need to trace queue jobs and failures without exposing provider credentials to calling applications.
+Provider calls can be slow or temporarily fail. Recipient lists and attachments need bounds before delivery, and Telegram requires a verified recipient-to-chat relationship. As internal workflows expanded to support approvals through Telegram, the gateway also needed to capture approver decisions safely in chat without taking over business workflow rules, allowing unauthorized clicks, or forwarding duplicate decisions during retries or double-taps.
 
 ## Architecture
 
 <NotificationProcessingFlow />
 
-Accepted Email work returns `202 Accepted` only after a traceable record and queue job exist. Separate Email and Telegram workers call their providers and update the same persistent record with the final state. This keeps caller latency independent from provider response time while making the API contract honest.
+Accepted Email and Telegram requests return `202 Accepted` only after a traceable record and queue job exist. Separate Email and Telegram workers call their providers and update the same persistent record with the final state. This keeps caller latency independent from provider response time while making the API contract honest.
+
+## Interactive Telegram Approvals
+
+To let staff act on approval requests directly from Telegram without turning the gateway into a workflow monolith, the integration splits ownership cleanly. Calling applications retain business rules, approver eligibility, and final workflow state. The gateway owns delivery, private identity verification, interactive state locking, and reliable forwarding of the recorded decision using an opaque request reference.
+
+<TelegramApprovalFlow />
+
+### Safe two-step interaction and verified identity
+
+Approval requests are deduplicated per calling application so retries never create duplicate Telegram prompts, and every message includes an HTTPS fallback link back to the originating application. Actions require a deliberate second step: approving asks for an inline confirmation, while rejecting prompts a structured reply tied to the exact private chat and message, with cancellation supported at any point.
+
+To prevent spoofing or stale links, Telegram onboarding binds both the private chat and sender identity under versioned, unique active bindings. Every button tap or rejection reply re-verifies that the private chat, sender, message, and current binding version still match. If an administrator updates or revokes a user's registration, outstanding approval buttons fail closed and direct the user back to the source application.
+
+### Duplicate prevention, expiry, and reconciliation
+
+Double-taps, expired prompts, and network timeouts are common failure points in chat-based approvals. Transactional row locking ensures at most one decision is frozen before forwarding begins, and expired requests are rejected cleanly at delivery and interaction time without waiting for a background cleanup job.
+
+Outbound forwarding and Telegram message updates run on separate lease-protected workers. Before retrying an uncertain or timed-out forwarding attempt, the worker checks decision status with the calling application first so transient network errors do not submit the same approval twice. Once an outcome is confirmed, the original Telegram message buttons are replaced with the final status and fallback link, followed by at most one confirmation reply.
 
 ## Engineering Decisions
 
 ### Persist state around queue boundaries
 
-Validation failures are recorded before queueing; valid work receives a `queued` record before enqueue. Queue job IDs connect Redis work to MySQL history. Enqueue failure, delivery failure, removed jobs, and stale queued records are reconciled into explicit states instead of remaining ambiguous.
+Validation failures are recorded before queueing; valid work receives a queued record before enqueue. Queue job IDs connect Redis work to MySQL history so enqueue failures, delivery failures, removed jobs, and stale queued records reconcile into explicit states instead of remaining ambiguous.
 
 ### Bound provider pressure and recover transient failures
 
-Channel workers use concurrency limits, configurable rate limits, and three attempts with exponential backoff. Failed jobs remain observable. Authenticated operators can retry eligible records; when a Redis job no longer exists, recoverable work can be rebuilt from persisted state.
+Channel workers apply concurrency limits, configurable rate limits, and exponential backoff retries. Failed notification jobs remain observable, and authenticated operators can retry eligible records or rebuild recoverable work from persisted state when a queue job no longer exists.
 
-### Make recipient onboarding a controlled handoff
+### Harden caller boundaries and delivery safety
 
-Telegram registration uses random, expiring, single-use tokens. The server-side access token is stored as a hash and consumed transactionally before a short-lived registration session binds the verified chat.
+Calling applications authenticate with hashed API keys managed through an admin view with per-client log attribution. Development delivery safeguards execute inside the workers so queued test jobs cannot reach real recipients and test approvals are never forwarded to source systems. Email delivery also partitions recipient lists to skip malformed or duplicate addresses with explicit partial-delivery reporting, and Telegram supports private document uploads with key-based deduplication while omitting sensitive file contents and captions from logs.
 
 ## Operational Visibility
 
-The dashboard aggregates period totals and daily trends from notification records. Operators can inspect Email and Telegram states, search and export logs, monitor both queues, and retry eligible failures. Ordered shutdown stops new HTTP work, pauses local processors, stops bot polling, then closes Redis and MySQL connections.
+The dashboard aggregates period totals and daily trends from notification records. Operators inspect Email and Telegram states, search and export logs, monitor queues, retry eligible failures, and review Telegram approvals in a dedicated read-only monitoring view that redacts raw decision payloads, callback tokens, and internal reference details. Ordered shutdown stops new HTTP work, pauses local processors, stops bot polling, and closes Redis and MySQL connections.
 
-The visible 30-day production sample contains **96,562 sent Email events**, **646 failed Email events**, **95 validation errors**, and **560 Telegram events**. These figures demonstrate production use without implying unique users, perfect delivery, or permanent monthly volume.
-
+The visible 30-day production sample contains **96,562 sent Email events**, **646 failed Email events**, **95 validation errors**, and **560 Telegram events**. These figures demonstrate production use of the notification gateway without implying unique users, perfect delivery, permanent monthly volume, or measured Telegram approval volume.

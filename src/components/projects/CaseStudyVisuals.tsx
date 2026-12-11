@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   AlertTriangle,
   ArrowDown,
@@ -6,9 +7,13 @@ import {
   Database,
   FileCheck2,
   Gauge,
+  Globe,
+  KeyRound,
   Layers3,
   LockKeyhole,
   RefreshCw,
+  ShieldCheck,
+  Smartphone,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -513,6 +518,296 @@ export function PortalActionManagement() {
         </div>
       </div>
       <p className="mt-3 text-[0.625rem] leading-relaxed text-subtle">* Overdue is derived for display from an open item whose due date has passed; it is not a stored workflow status.</p>
+    </VisualFrame>
+  );
+}
+
+export interface MobileScreenItem {
+  src: string;
+  alt: string;
+  heading?: string;
+  note?: string;
+}
+
+export function MobileScreenShowcase({
+  label = "Android screens",
+  title,
+  caption,
+  screens,
+  columns = 3,
+  aspectRatio = "1080 / 2232",
+  variant = "phone",
+}: {
+  label?: string;
+  title: string;
+  caption?: string;
+  screens: MobileScreenItem[];
+  columns?: 2 | 3;
+  aspectRatio?: string;
+  variant?: "phone" | "widget";
+}) {
+  const isWidget = variant === "widget";
+  const gridClass = isWidget
+    ? "grid gap-5 sm:grid-cols-2"
+    : screens.length === 1
+      ? "mx-auto max-w-[17rem]"
+      : columns === 2
+        ? "mx-auto grid max-w-xl gap-6 sm:grid-cols-2"
+        : "grid gap-6 sm:grid-cols-2 md:grid-cols-3";
+
+  return (
+    <VisualFrame label={label} title={title}>
+      <div className={gridClass}>
+        {screens.map((screen) => (
+          <div
+            key={screen.src}
+            className={cn("flex flex-col", !isWidget && "mx-auto w-full max-w-[16rem] sm:max-w-none")}
+          >
+            <a
+              href={screen.src}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={`Open full-size screenshot: ${screen.alt} (opens in a new tab)`}
+              className={cn(
+                "group relative block overflow-hidden border transition-colors duration-(--duration-fast) hover:border-accent/60",
+                isWidget
+                  ? "rounded-xl border-border bg-bg p-2"
+                  : "rounded-[1rem] border-border-strong/70 bg-bg",
+              )}
+            >
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio }}>
+                <Image
+                  src={screen.src}
+                  alt={screen.alt}
+                  fill
+                  sizes={
+                    isWidget
+                      ? "(min-width: 640px) 20rem, 100vw"
+                      : columns === 2
+                        ? "(min-width: 640px) 17rem, 16rem"
+                        : "(min-width: 768px) 14rem, (min-width: 640px) 17rem, 16rem"
+                  }
+                  className={cn(
+                    isWidget ? "object-contain" : "object-cover",
+                    "transition-transform duration-(--duration-slow) ease-(--ease-out-expo) group-hover:scale-[1.015]",
+                  )}
+                />
+              </div>
+            </a>
+            {screen.heading || screen.note ? (
+              <div className="mt-3">
+                {screen.heading ? (
+                  <p className="text-xs font-medium text-fg">{screen.heading}</p>
+                ) : null}
+                {screen.note ? (
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{screen.note}</p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {caption ? (
+        <p className="mt-5 text-xs leading-relaxed text-subtle">{caption}</p>
+      ) : null}
+    </VisualFrame>
+  );
+}
+
+export function PorosArchitectureFlow() {
+  return (
+    <VisualFrame
+      label="System architecture · Android, cloud sync & web"
+      title="Local Android storage remains the primary source of truth while optional cloud sync connects PostgreSQL, calendar feeds, and the web companion."
+    >
+      <div className="mx-auto flex max-w-3xl flex-col">
+        <StepCard
+          index="01"
+          title="Offline-first Android app"
+          detail="Stores finances, budgets, subscriptions, schedules, and media records locally alongside four home-screen widgets."
+          tone="accent"
+        />
+        <FlowArrow label="local outbox" direction="vertical" />
+        <StepCard
+          index="02"
+          title="Background sync and conflict review"
+          detail="Captures offline writes atomically, syncs in the background, and surfaces version conflicts for explicit user choice."
+        />
+        <FlowArrow label="push / pull" direction="vertical" />
+        <StepCard
+          index="03"
+          title="Cloud sync API and calendar feed"
+          detail="Fastify and PostgreSQL validate operations idempotently, track sync cursors, and serve private iCalendar subscriptions."
+        />
+        <FlowArrow label="web session" direction="vertical" />
+        <StepCard
+          index="04"
+          title="Installable web companion (PWA)"
+          detail="Mirrors every domain in the browser over secure cookie sessions without caching personal records in browser storage."
+          tone="success"
+        />
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {[
+          [
+            Smartphone,
+            "Stays on device",
+            "Local notification ledgers, widget presets, appearance preferences, and cover images never leave the phone.",
+          ],
+          [
+            Database,
+            "Exact money arithmetic",
+            "Integer minor-unit calculations across Android, PostgreSQL, and web with strict currency separation.",
+          ],
+          [
+            Globe,
+            "Private calendar export",
+            "Read-only iCalendar feeds share schedule dates and renewals while omitting personal notes, locations, and amounts.",
+          ],
+        ].map(([Icon, title, detail]) => {
+          const VisualIcon = Icon as typeof Database;
+          return (
+            <div key={String(title)} className="rounded-card border border-border bg-surface/40 p-4">
+              <VisualIcon size={17} aria-hidden className="text-accent" />
+              <p className="mt-3 text-xs font-medium text-fg">{String(title)}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">{String(detail)}</p>
+            </div>
+          );
+        })}
+      </div>
+    </VisualFrame>
+  );
+}
+
+export function BasoSyncArchitecture() {
+  return (
+    <VisualFrame
+      label="Production architecture · Mobile, backend & distribution"
+      title="Daily entries save locally first, reconcile through transactional database rules, and ship over a verified private APK pipeline."
+    >
+      <div className="mx-auto flex max-w-3xl flex-col">
+        <StepCard
+          index="01"
+          title="Offline-first Android notebook"
+          detail="Saves sales, customer tabs, and shopping trips locally first, queuing outbound changes and preserving unfinished drafts."
+          tone="accent"
+        />
+        <FlowArrow label="idempotent sync" direction="vertical" />
+        <StepCard
+          index="02"
+          title="Backend and database integrity"
+          detail="Fastify and PostgreSQL check operation versions, enforce payment-allocation rules transactionally, and log revision history."
+        />
+        <FlowArrow label="ordered updates" direction="vertical" />
+        <StepCard
+          index="03"
+          title="Multi-device family sync"
+          detail="Enrolled family phones and tablets pull ordered updates without overwriting unsynced local edits; conflicts surface for review."
+          tone="success"
+        />
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {[
+          [
+            KeyRound,
+            "Trusted device access",
+            "On-device PIN protection, hardware-backed device credentials, and admin-approved pairing codes for family devices.",
+          ],
+          [
+            ShieldCheck,
+            "Verified app updates",
+            "Server version compatibility gates, a self-hosted download portal, and cryptographic APK signature verification.",
+          ],
+          [
+            Database,
+            "Encrypted recovery",
+            "Passphrase-encrypted portable backups on device plus automated server backups with isolated restore drills.",
+          ],
+        ].map(([Icon, title, detail]) => {
+          const VisualIcon = Icon as typeof Database;
+          return (
+            <div key={String(title)} className="rounded-card border border-border bg-surface/40 p-4">
+              <VisualIcon size={17} aria-hidden className="text-accent" />
+              <p className="mt-3 text-xs font-medium text-fg">{String(title)}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">{String(detail)}</p>
+            </div>
+          );
+        })}
+      </div>
+    </VisualFrame>
+  );
+}
+
+export function TelegramApprovalFlow() {
+  return (
+    <VisualFrame
+      label="Interactive approval lifecycle · sanitized architecture"
+      title="Telegram approvals lock one verified decision before leased outbound delivery and reconciliation back to the originating system."
+    >
+      <div className="mx-auto flex max-w-3xl flex-col">
+        <StepCard
+          index="01"
+          title="Approval request"
+          detail="Calling system submits an authenticated summary, opaque reference, fallback link, and expiry; duplicate requests are deduplicated."
+        />
+        <FlowArrow label="accepted" direction="vertical" />
+        <StepCard
+          index="02"
+          title="Verified private delivery"
+          detail="Gateway confirms an active private chat and sender binding, then delivers interactive approval buttons."
+          tone="accent"
+        />
+        <FlowArrow label="2-step action" direction="vertical" />
+        <StepCard
+          index="03"
+          title="Confirmation and decision lock"
+          detail="Approve confirmation or structured rejection reason runs under transactional locking to freeze one final decision."
+        />
+        <FlowArrow label="leased delivery" direction="vertical" />
+        <StepCard
+          index="04"
+          title="Forwarding and reconciliation"
+          detail="Fenced background workers forward the decision over HTTPS and check status before retrying uncertain outcomes."
+        />
+        <FlowArrow label="status update" direction="vertical" />
+        <StepCard
+          index="05"
+          title="Outcome presentation"
+          detail="Action buttons are replaced with the final status and fallback link, followed by a single confirmation reply."
+          tone="success"
+        />
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {[
+          [
+            LockKeyhole,
+            "Clear ownership split",
+            "Gateway handles delivery, identity checks, and retries; calling systems retain business rules and approver authorization.",
+          ],
+          [
+            RefreshCw,
+            "Duplicate prevention",
+            "Transactional locking, worker leases, and one-shot replies prevent double submissions or repeated confirmation messages.",
+          ],
+          [
+            Gauge,
+            "Redacted monitoring",
+            "Read-only administrator view tracks approval states while withholding raw payloads, tokens, and internal reference values.",
+          ],
+        ].map(([Icon, title, detail]) => {
+          const VisualIcon = Icon as typeof Database;
+          return (
+            <div key={String(title)} className="rounded-card border border-border bg-surface/40 p-4">
+              <VisualIcon size={17} aria-hidden className="text-accent" />
+              <p className="mt-3 text-xs font-medium text-fg">{String(title)}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">{String(detail)}</p>
+            </div>
+          );
+        })}
+      </div>
     </VisualFrame>
   );
 }

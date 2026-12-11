@@ -4,56 +4,147 @@
 import {Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";
 function _createMdxContent(props) {
   const _components = {
+    a: "a",
+    code: "code",
     h2: "h2",
     p: "p",
     strong: "strong",
     ...props.components
-  }, {Callout, PortalActionManagement, PortalIncidentLifecycle, PortalWorkflowMap} = _components;
+  }, {Callout, EvidenceCallout, Figure} = _components;
   if (!Callout) _missingMdxReference("Callout", true);
-  if (!PortalActionManagement) _missingMdxReference("PortalActionManagement", true);
-  if (!PortalIncidentLifecycle) _missingMdxReference("PortalIncidentLifecycle", true);
-  if (!PortalWorkflowMap) _missingMdxReference("PortalWorkflowMap", true);
+  if (!EvidenceCallout) _missingMdxReference("EvidenceCallout", true);
+  if (!Figure) _missingMdxReference("Figure", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
+    }), "\n", _jsx(_components.p, {
+      children: "ParcelFlow models the operational journey of a parcel: create a shipment, schedule pickup, move it through origin and destination hubs, dispatch it, and record delivery. Users browse shipments, take the next allowed action, and inspect persisted tracking history and simulated notifications."
+    }), "\n", _jsx(_components.p, {
+      children: "Its purpose is an engineering one: demonstrate how independent services preserve correct effects when messages repeat, consumers stop, or processes restart. All shipments are synthetic, notifications send no external messages, and deployments and measurements run locally."
+    }), "\n", _jsx(_components.h2, {
+      children: "From Creation to Delivery"
+    }), "\n", _jsx(_components.p, {
+      children: "The creation form collects sender, recipient, route, and service level. Shipment detail then pairs the current authoritative state with the next legal action. A parcel in transit can be received at its destination hub; it cannot jump directly to delivered."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/shipment-detail.png",
+      alt: "Surabaya to Semarang shipment in transit, with Receive at destination hub as the next action, five persisted tracking stages, and a simulated creation notification",
+      caption: "Current state comes from Shipment; the timeline comes from Tracking. Accelerated synthetic timestamps demonstrate progression, not real transit duration.",
+      width: 1440,
+      height: 1356,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.p, {
+      children: "Tracking records all eight lifecycle revisions, ordered by revision rather than wall-clock time. The UI polls the independent projections within a bounded window and never fills in missing history from the current status. Notification records only creation, out-for-delivery, and delivery effects."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/tracking-timeline.png",
+      alt: "Persisted Tracking timeline with all eight stages from Shipment created through Shipment delivered",
+      caption: "The focused timeline shows a complete lifecycle without repeating the full shipment page. Delivery is the terminal state.",
+      width: 910,
+      height: 633,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.h2, {
+      children: "Service Boundaries"
+    }), "\n", _jsx(_components.p, {
+      children: "Gateway handles HTTP transport without owning business rules or a database. Shipment owns authoritative state and legal transitions. Tracking owns the event-driven historical projection; Notification owns simulated effects. Each data service owns its PostgreSQL database, credentials, and migrations. One local PostgreSQL process hosts these databases, with no cross-service table access."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/architecture.png",
+      alt: "Host Next.js frontend connecting through Gateway to Shipment and its transactional outbox, Redpanda, independent Tracking and Notification databases, and observability tools",
+      caption: "Redpanda is the running Kafka-compatible broker. Gateway also routes projection reads to their owning services; the diagram's arrows emphasize the write and event path.",
+      width: 1600,
+      height: 1050,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.h2, {
+      children: "Commit State and Publication Intent Together"
+    }), "\n", _jsx(_components.p, {
+      children: "A synchronous call from Shipment to both downstream services would leave partial work when a dependency fails. Instead, each shipment mutation and its serialized outbox event commit in one database transaction. A committed change therefore retains a durable publication intent even while the broker is unavailable."
     }), "\n", _jsxs(_components.p, {
-      children: ["Portal HSE is a ", _jsx(_components.strong, {
-        children: "team-built"
-      }), " internal platform for connected Health, Safety, and Environment workflows. My contribution covered Incident Reporting, Incident Investigation, HSE Governance, Inspection Reporting, Hazard Reporting, Action Management, and HSE Performance / Insights. Other modules in the wider platform were built by teammates."]
-    }), "\n", _jsx(_components.p, {
-      children: "The engineering story is not a catalogue of forms. It is how source-specific records move through reporting, investigation, follow-up, closure, and analysis without losing their domain rules or ownership."
-    }), "\n", _jsx(PortalWorkflowMap, {}), "\n", _jsx(_components.h2, {
-      children: "Connected Operational Workflows"
-    }), "\n", _jsx(_components.p, {
-      children: "The server-rendered Node.js application uses Express and EJS with MySQL persistence and Redis-backed sessions. Operational modules own their workflows and transactional writes; supporting services provide uploads, notifications, exports, reminders, and Chart.js reporting."
-    }), "\n", _jsx(_components.p, {
-      children: "Action Management is the cross-module integration point. It presents a common operational view over incident investigation actions, negative inspection findings, hazard follow-ups, and manually created actions. The shared view normalizes source, document reference, action, PIC, due date, and status while updates return to the originating record."
-    }), "\n", _jsx(_components.h2, {
-      children: "Incident & Investigation Lifecycle"
-    }), "\n", _jsx(_components.p, {
-      children: "Saving an incident also creates its linked investigation record. Status is derived from investigation completeness, then progresses through classification-based approvals and an explicit close action."
-    }), "\n", _jsx(PortalIncidentLifecycle, {}), "\n", _jsx(_components.p, {
-      children: "HIPO incidents use the major approval level; near misses use the minor level. Approval access follows configured role and department requirements. Incident notification remains a separate concern, so authorized send—or an explicit decision not to send—does not masquerade as a lifecycle gate."
-    }), "\n", _jsx(_components.h2, {
-      children: "Centralized Action Management"
-    }), "\n", _jsx(PortalActionManagement, {}), "\n", _jsx(_components.p, {
-      children: "The shared action list is a union-shaped read model, not a second copy of every source record. Source-discriminated updates change due dates and statuses in the relevant incident action, inspection finding, hazard report, or standalone action. Users can navigate back to the origin, add completion evidence and notes, and review status history."
-    }), "\n", _jsx(_components.p, {
-      children: "Open items past their due date display as overdue. A scheduled reminder selects non-closed items that are approaching or past due and notifies the assigned PIC when an email is available. Completing an action updates its source row; it does not automatically close a parent incident."
-    }), "\n", _jsx(_components.h2, {
-      children: "Governance & Insights"
-    }), "\n", _jsx(_components.p, {
-      children: "HSE Governance manages controlled-document metadata, uploads, sequential review and approval, revision requests, publication, and obsolescence. It remains separate from Action Management because no verified integration between those workflows exists."
-    }), "\n", _jsx(_components.p, {
-      children: "HSE Performance / Insights is the analytical read side. Live database queries aggregate current incident, governance, inspection, hazard, and action records into module-specific counts and distributions, including investigation status and overdue work. The wider team-built dashboard also contains analytical areas outside my contribution; those are not presented here as my implementation."
-    }), "\n", _jsx(_components.h2, {
-      children: "Result"
-    }), "\n", _jsx(_components.p, {
-      children: "The result is a production internal platform connecting operational reporting, controlled workflows, follow-up ownership, and management visibility. No approved public impact metrics exist, so this case study does not claim time savings, incident reduction, user counts, or performance gains."
+      children: ["Three publishers claim eligible rows with ", _jsx(_components.code, {
+        children: "FOR UPDATE SKIP LOCKED"
+      }), ". Later revisions remain ineligible while an earlier revision for the same shipment is unpublished, allowing unrelated shipments to progress concurrently. A publisher marks an event published only after broker acknowledgement."]
     }), "\n", _jsx(Callout, {
       children: _jsx(_components.p, {
-        children: "All records and interface examples shown here are fictional. No production incident, employee, hazard, inspection, corrective action, or company data is published."
+        children: "Delivery is at-least-once. A crash after broker acknowledgement but before the database mark can publish the same event ID again. Consumers prevent duplicate business effects; the transport does not promise exactly-once delivery."
       })
+    }), "\n", _jsx(_components.p, {
+      children: "Each consumer inserts the processed event ID and its business effect in the same transaction, then commits its broker offset. A crash after that transaction can replay the event safely. Shipment UUID message keys keep each shipment on one of the topic's three partitions; there is no total order across shipments."
+    }), "\n", _jsx(_components.h2, {
+      children: "Concurrency, Retries, and Repair"
+    }), "\n", _jsxs(_components.p, {
+      children: ["Creation accepts a persisted idempotency key: the same key and normalized payload replay the original creation response, while a changed payload conflicts. Lifecycle updates use row locking and a required ", _jsx(_components.code, {
+        children: "expectedVersion"
+      }), ", so two requests based on the same revision cannot both advance it."]
+    }), "\n", _jsx(_components.p, {
+      children: "Consumers try transient effects at most four times with bounded operation timeouts and backoff. Permanent errors or exhausted retries retain original bytes and source coordinates in a service-owned rejection record. The source offset advances only after that evidence is durable and the dead-letter queue publication is acknowledged. Failure to retain either leaves the offset uncommitted."
+    }), "\n", _jsx(_components.p, {
+      children: "Tracking rejects revision gaps instead of inventing missing history. An operator must restore the original prerequisite event, wait for it to project, then replay one retained rejection through normal validation and deduplication. Malformed retained payloads are not edited into valid events. This is bounded, operator-driven recovery; broker retention and deduplication-marker retention still constrain replay."
+    }), "\n", _jsx(_components.h2, {
+      children: "Follow One Event Across Services"
+    }), "\n", _jsx(_components.p, {
+      children: "OpenTelemetry carries W3C context through Gateway HTTP, Shipment SQL, the committed outbox, publication, and both consumers. Structured logs retain trace and span IDs. Prometheus metrics use bounded labels rather than shipment IDs; SQL spans omit arguments and contact data."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/distributed-trace.png",
+      alt: "Jaeger trace with 28 spans across Gateway, Shipment, Notification, and Tracking, including SQL transactions and outbox publication",
+      caption: "A real four-service creation trace. Tracking and Notification are independent asynchronous branches; queue waiting contributes to the trace duration. They are not synchronous downstream HTTP calls.",
+      width: 1440,
+      height: 1036,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/grafana-paced-load.png",
+      alt: "Grafana panels showing HTTP throughput, errors, latency, unpublished outbox, publisher outcomes, and consumer outcomes during paced local traffic",
+      caption: "A separate 100-shipment, two-VU, 1,000-operation capture run populates these graphs. This is not the original Phase 7 benchmark. An empty outbox does not prove zero consumer lag; lag is audited separately.",
+      width: 1440,
+      height: 1000,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.h2, {
+      children: "Measure Throughput and Recovery Separately"
+    }), "\n", _jsx(_components.p, {
+      children: "A separate Go simulator exercises six controlled scenarios: normal traffic, duplicate publication, stopped Tracking, a real Notification lock/timeout/retry, malformed-event rejection, and revision-gap repair/replay. Failure controls remain operator-side. k6 provides bounded HTTP workloads, followed by event-ID-set audits rather than relying on request success or row counts alone."
+    }), "\n", _jsx(EvidenceCallout, {
+      value: "1,426.26",
+      label: "HTTP requests / second",
+      detail: "Original Phase 7 mixed workload: 1,000 shipments, 10 virtual users, and 10,000 HTTP operations. P95 HTTP latency was 12.452 ms, with zero unexpected failures."
+    }), "\n", _jsx(_components.p, {
+      children: "The normal run separately counted 1,000 expected pending Tracking 404 responses while projections caught up. All shipments reached delivered at revision eight, with matching sets of 8,000 outbox/Tracking event IDs and 3,000 notification effect IDs."
+    }), "\n", _jsxs(_components.p, {
+      children: ["In the separate stopped-Tracking run, the backlog reached ", _jsx(_components.strong, {
+        children: "8,000 events"
+      }), ". After restart, observed recovery took ", _jsx(_components.strong, {
+        children: "31.898 seconds"
+      }), ", with no missing or duplicate business effects in the final ID-set audit. The deliberate outage produced ", _jsx(_components.strong, {
+        children: "1,000 expected temporary HTTP 502 responses"
+      }), "; zero unexpected failures does not mean uninterrupted availability."]
+    }), "\n", _jsxs(_components.p, {
+      children: ["These are local observations on Windows 11 Pro with a Ryzen 5 9600X and approximately 31.1 GiB host RAM; Docker had 12 CPUs and approximately 15.17 GiB RAM. Warm caches, retained development data, full trace sampling, workload shape, and polling affect the results. They do not establish production capacity or internet-facing latency guarantees. See the repository's ", _jsx(_components.a, {
+        href: "https://github.com/jevoncloanda/parcel-flow/blob/main/docs/VERIFICATION.md",
+        children: "verification summary"
+      }), " and ", _jsx(_components.a, {
+        href: "https://github.com/jevoncloanda/parcel-flow/blob/main/docs/OPERATIONS.md#load-testing",
+        children: "measurement methodology"
+      }), "."]
+    }), "\n", _jsx(_components.h2, {
+      children: "Local Kubernetes, Verified Functionally"
+    }), "\n", _jsx(_components.p, {
+      children: "One Helm chart deploys the Go services, PostgreSQL, Redpanda, and observability tools into kind. Probes separate process liveness from database readiness; graceful termination drains work. Secrets supply credentials, resource budgets bound local usage, and PostgreSQL/Redpanda use retained PVCs. These volumes survive pod replacement, not deletion of the kind cluster."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/parcel-flow/kubernetes-recovery-scaling.png",
+      alt: "Recorded Kubernetes CLI evidence showing Tracking pod replacement, 10.577-second convergence, matching 64 event and 24 notification IDs, and two consumers sharing three partitions at zero final lag",
+      caption: "A labeled rendering of saved real CLI output. This separate eight-shipment export experiment converged in approximately 10.58 seconds, including polling and audits; it is distinct from the Phase 7 recovery benchmark.",
+      width: 1600,
+      height: 900,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.p, {
+      children: "Scaling Tracking to two replicas verified that both consumers participated in the existing three-partition group and reached zero final lag. Throughput improvement was not benchmarked. A single node, one broker, replication factor one, and local storage provide no production high-availability guarantee."
+    }), "\n", _jsx(_components.h2, {
+      children: "Engineering Lessons and Limits"
+    }), "\n", _jsx(_components.p, {
+      children: "Correctness depends on the boundaries between commits, publication, effects, and acknowledgements. Exact ID-set audits make recovery claims stronger than a healthy dashboard alone. Measurement also directed publisher improvements toward lower database work and faster convergence, without implying faster API throughput."
+    }), "\n", _jsx(_components.p, {
+      children: "The workflow intentionally excludes cancellations, returns, delivery failures, and real courier integrations. APIs lack production authentication; notifications remain simulated. Observability storage is ephemeral, migration and runtime roles are not separated, and retention, backups, and gap repair require operational policies. ParcelFlow demonstrates local distributed-systems behavior, with those limits visible."
     })]
   });
 }

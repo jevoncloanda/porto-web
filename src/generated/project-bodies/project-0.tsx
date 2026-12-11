@@ -4,67 +4,150 @@
 import {Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs} from "react/jsx-runtime";
 function _createMdxContent(props) {
   const _components = {
+    em: "em",
     h2: "h2",
+    h3: "h3",
     li: "li",
     p: "p",
     strong: "strong",
     ul: "ul",
     ...props.components
-  }, {Callout, EmailMigrationLifecycle, EmailMigrationPreview} = _components;
-  if (!Callout) _missingMdxReference("Callout", true);
-  if (!EmailMigrationLifecycle) _missingMdxReference("EmailMigrationLifecycle", true);
-  if (!EmailMigrationPreview) _missingMdxReference("EmailMigrationPreview", true);
+  }, {BasoSyncArchitecture, Figure, MobileScreenShowcase} = _components;
+  if (!BasoSyncArchitecture) _missingMdxReference("BasoSyncArchitecture", true);
+  if (!Figure) _missingMdxReference("Figure", true);
+  if (!MobileScreenShowcase) _missingMdxReference("MobileScreenShowcase", true);
   return _jsxs(_Fragment, {
     children: [_jsx(_components.h2, {
       children: "Overview"
+    }), "\n", _jsxs(_components.p, {
+      children: ["Baso Kang Gito (", _jsx(_components.em, {
+        children: "Buku Harian"
+      }), ") is a production Android application and backend bookkeeping system built for a real Indonesian family bakso business and actively used in daily operations. I designed, built, and deployed the full system end to end: the offline-first Android app, the Fastify and PostgreSQL sync backend, the self-hosted VPS infrastructure, and the private APK update pipeline."]
     }), "\n", _jsx(_components.p, {
-      children: "Email Migration is an internal production application for changing an employee identity from a previous company email domain to a new domain across existing systems. The hard part is not replacing text. It is limiting where data may change, showing an operator the complete affected scope, and preserving evidence for every outcome."
-    }), "\n", _jsx(_components.p, {
-      children: "I identified the affected data locations and defined the primary operator workflow and safety requirements: explicit database, table, and column targeting; preview before execution; conflict handling; exact and delimiter-aware matching; verification; auditing; and recovery. Implementation used AI assistance, including parts of the target-registry structure, JSON matching, audit schema, and the optimistic-concurrency guard."
-    }), "\n", _jsx(EmailMigrationPreview, {}), "\n", _jsx(_components.h2, {
-      children: "The Risk"
-    }), "\n", _jsx(_components.p, {
-      children: "One email identity can appear as an exact field value, a token inside a delimited list, or a property inside nested JSON. A broad domain replacement could touch unrelated text, introduce a duplicate destination identity, or leave several systems in different states after a partial failure."
-    }), "\n", _jsx(_components.p, {
-      children: "The application therefore treats each approved location as an explicit target and each migration as a reviewable, independently verifiable operation."
+      children: "The system replaces paper notebooks and scattered messages with a calm, bilingual bookkeeping tool tailored for non-technical family operators working across phones and tablets."
     }), "\n", _jsx(_components.h2, {
-      children: "Safety Lifecycle"
+      children: "Business Problem"
     }), "\n", _jsx(_components.p, {
-      children: "Preview is read-only. The browser supplies the previous identity; the server derives the destination and selects every database location from trusted configuration. Execution is a separate confirmed action and repeats critical checks against current data before mutation."
-    }), "\n", _jsx(EmailMigrationLifecycle, {}), "\n", _jsx(_components.p, {
-      children: "Each target runs in its own database transaction. The update matches both the registered row key and the complete expected value, requires exactly one affected row, then re-reads the data before commit. A failed target rolls back without hiding successful work elsewhere, so the overall result can be success, partial success, or failure."
-    }), "\n", _jsx(_components.h2, {
-      children: "One Intent, Three Storage Shapes"
+      children: "Running daily books for a busy food stall creates practical problems that generic finance apps rarely fit cleanly:"
     }), "\n", _jsxs(_components.ul, {
       children: ["\n", _jsxs(_components.li, {
         children: [_jsx(_components.strong, {
-          children: "Exact values"
-        }), " compare and replace one complete identity."]
+          children: "Sales and cash happen on different days."
+        }), " Walk-in customers pay in cash, bank transfer, partial installments, or on credit (", _jsx(_components.em, {
+          children: "bon"
+        }), "). Delivery platforms pay net earnings after commission on a later settlement date. Recording a later payout as a new sale would double-count revenue."]
       }), "\n", _jsxs(_components.li, {
         children: [_jsx(_components.strong, {
-          children: "Delimited values"
-        }), " compare trimmed, complete tokens while preserving unrelated tokens and surrounding whitespace."]
+          children: "Ingredient costs need item-level clarity."
+        }), " Morning market trips involve multiple ingredients at shifting prices. Recording only a single lump sum hides how much the business spends on meat, noodles, or packaging each month."]
       }), "\n", _jsxs(_components.li, {
         children: [_jsx(_components.strong, {
-          children: "JSON documents"
-        }), " are parsed and traversed; only complete string values under a registered property are eligible."]
+          children: "Connectivity is uneven and multiple people record entries."
+        }), " Family operators need entries to save immediately offline on phones and tablets, then synchronize reliably without silently overwriting one another's work."]
+      }), "\n", _jsxs(_components.li, {
+        children: [_jsx(_components.strong, {
+          children: "Usability matters as much as correctness."
+        }), " The interface uses plain Bahasa Indonesia (with an offline English option), generous touch targets, readable text up to twice the normal font scale, and adaptive split-pane tablet layouts."]
       }), "\n"]
-    }), "\n", _jsx(_components.p, {
-      children: "Matching is case-insensitive, but never broadens into substring or domain-wide replacement. Destination coexistence and relevant malformed JSON block execution instead of falling back to unsafe text manipulation."
     }), "\n", _jsx(_components.h2, {
-      children: "Audit, Verification & Recovery"
+      children: "Built for Daily Operations"
+    }), "\n", _jsx(_components.h3, {
+      children: "Separating revenue from cash received"
     }), "\n", _jsx(_components.p, {
-      children: "The audit trail links a migration header, per-target outcomes, row-level before/after snapshots, and a timeline through one migration ID. Verification occurs before each target commit and checks the expected complete value, removal of the old identity, and format-specific replacement counts."
+      children: "Direct sales record cash, transfers, partial payments, or unpaid customer tabs. Delivery channels (including separate GoFood accounts alongside GrabFood and ShopeeFood) record net daily totals after platform fees and stay marked unsettled until payout arrives, linking cash settlements back to the original sales without inflating revenue."
+    }), "\n", _jsxs(_components.h3, {
+      children: ["Customer debt (", _jsx(_components.em, {
+        children: "Pelanggan & Bon"
+      }), ")"]
     }), "\n", _jsx(_components.p, {
-      children: "Recovery is deliberate, not a blind cross-system rollback. A dry-run-first operator command uses audited row keys, restores a value only when current data still matches the audited post-migration state, verifies the restoration, and appends new recovery events without rewriting original evidence."
+      children: "Unpaid or partially paid walk-in sales link to a reusable customer directory while preserving the customer's name on historical records. Operators can review each customer's open balance, record full or partial installments, and rely on built-in checks that block overpayments while keeping tabs payable even for archived customers."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Daily operations · Indonesian UI with synthetic data",
+      title: "Clear daily summaries and customer credit views keep sales revenue, cash received, and open tabs easy to track.",
+      columns: 3,
+      screens: [{
+        src: "/projects/baso-kang-gito/buku-harian.png",
+        alt: "Baso Kang Gito Buku Harian daily journal screen in Indonesian showing daily net sales, cash received, shopping totals, and channel breakdown",
+        heading: "Daily Journal (Buku Harian)",
+        note: "Separates net sales, actual cash received, and daily ingredient spend on one calm screen."
+      }, {
+        src: "/projects/baso-kang-gito/pelanggan-bon.png",
+        alt: "Baso Kang Gito Pelanggan & Bon screen listing fictional customers with open tab balances and settled accounts",
+        heading: "Customer Debt (Pelanggan & Bon)",
+        note: "Highlights open customer balances so operators can follow up without flipping through paper ledgers."
+      }, {
+        src: "/projects/baso-kang-gito/detail-pelanggan.png",
+        alt: "Baso Kang Gito customer detail screen showing remaining balance, linked credit sales, prior partial payments, and a button to record payment received",
+        heading: "Customer Detail & Installments",
+        note: "Shows linked credit sales, prior partial payments, and one-tap installment recording."
+      }],
+      caption: "Captured on a physical Android device in an isolated debug build using fictional customers and bookkeeping entries. Click any screen to view full size."
+    }), "\n", _jsx(_components.h3, {
+      children: "Multi-line shopping and monthly recaps"
+    }), "\n", _jsx(_components.p, {
+      children: "Shopping entries capture itemized market purchases backed by a reusable shopping catalog sorted by recency or frequency. Deterministic naming rules let offline devices adding the same ingredient converge automatically without fuzzy auto-merging. Monthly reports combine a daily sales-versus-shopping chart and channel totals with a per-item monthly shopping recap that drills into individual purchase dates."
+    }), "\n", _jsx(_components.h3, {
+      children: "Audit-safe edits and voids"
+    }), "\n", _jsx(_components.p, {
+      children: "Mistakes are corrected transparently rather than erased. Edits, date fixes, and voids require a written reason and preserve before-and-after revision history, while voiding a paid sale requires explicit confirmation for its linked payments."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "Shopping & monthly reporting · synthetic data",
+      title: "Itemized market purchases roll up automatically into monthly financial summaries and per-ingredient spending reports.",
+      columns: 3,
+      screens: [{
+        src: "/projects/baso-kang-gito/detail-belanja.png",
+        alt: "Baso Kang Gito shopping detail screen listing itemized ingredients such as beef, noodles, greens, and packaging alongside edit, date-fix, and void controls",
+        heading: "Itemized Shopping & Audit Actions",
+        note: "Captures ingredient line items with explicit controls for reason-logged edits, date fixes, and voids."
+      }, {
+        src: "/projects/baso-kang-gito/rekap-bulanan.png",
+        alt: "Baso Kang Gito Rekap Bulanan monthly recap showing net sales minus shopping, total sales, shopping spend, cash received, and a daily bar chart",
+        heading: "Monthly Recap (Rekap Bulanan)",
+        note: "Combines monthly sales, ingredient spend, cash received, and a daily sales-versus-shopping chart."
+      }, {
+        src: "/projects/baso-kang-gito/rekap-belanja-bulanan.png",
+        alt: "Baso Kang Gito Rekap Belanja Bulanan screen breaking down monthly spending across individual ingredients from the reusable shopping catalog",
+        heading: "Monthly Shopping Recap",
+        note: "Totals monthly spending per ingredient so cost changes across meat, noodles, and supplies stay visible."
+      }],
+      caption: "Genuine Android captures from the same synthetic multi-day dataset showing consistent monthly totals across reports."
     }), "\n", _jsx(_components.h2, {
-      children: "Production Learning"
+      children: "Architecture & Multi-Device Reliability"
+    }), "\n", _jsx(BasoSyncArchitecture, {}), "\n", _jsx(_components.p, {
+      children: "Every sale, payment, or shopping trip writes directly to local Room storage first, paired with a transactional outbox that syncs in the background through Fastify and PostgreSQL. Uploads respect record dependencies so a sale never reaches the server before a newly created customer or catalog item."
     }), "\n", _jsx(_components.p, {
-      children: "The application is deployed and actively used for an organization-wide employee email migration. One migration involving approximately 7,000 rows encountered a SQL/query timeout; investigation led to an indexing improvement for that target. The incident reinforced why production data shape and scale must remain part of migration readiness—not an assumption made from smaller test cases."
-    }), "\n", _jsx(Callout, {
-      children: _jsx(_components.p, {
-        children: "Cross-system atomicity is intentionally not claimed. Independent target transactions, explicit partial outcomes, audit evidence, and controlled recovery make that boundary visible."
-      })
+      children: "To protect financial accuracy across devices, the backend enforces transactional allocation rules and optimistic version checks rather than silent last-write-wins updates. Database validation prevents over-allocated payments, duplicate submissions, and active payments attached to voided sales. If two devices edit the same record offline, the app preserves both versions and lets the operator choose whether to keep the server record or reopen local changes. Unfinished forms also save continuously as local drafts so rotation, PIN re-lock, or app restarts never drop half-entered transactions."
+    }), "\n", _jsx(_components.p, {
+      children: "Because multiple family members share operational access, devices authenticate with hardware-backed credentials and join through an admin-approved 6-digit pairing code. On-device access is protected by a PIN with restart-resistant throttling that never wipes business records, complemented by passphrase-encrypted portable backups and automated server backup restore drills."
+    }), "\n", _jsx(_components.h2, {
+      children: "Self-Hosted Deployment & Verified Updates"
+    }), "\n", _jsx(_components.p, {
+      children: "The backend and release portal run on a self-hosted VPS using Docker Compose behind Caddy and Cloudflare, with automated GitHub Actions deployment. Because the app is distributed privately to family devices outside Google Play, updating safely without losing local records was a critical operational requirement."
+    }), "\n", _jsx(Figure, {
+      src: "/projects/baso-kang-gito/download-portal.png",
+      alt: "Baso Kang Gito self-hosted Indonesian Android APK download portal showing release version, release date, changelog notes, and step-by-step update instructions",
+      caption: "Self-hosted Indonesian APK download portal with clear instructions reminding operators to install updates in place without uninstalling the app.",
+      width: 1280,
+      height: 1543,
+      fit: "contain",
+      fullSize: true
+    }), "\n", _jsx(_components.p, {
+      children: "Release APKs are signed locally, published atomically to the download portal with cache-busted assets, and verified live across Cloudflare. When a schema change requires a newer client (such as adding new delivery channels), the backend can enforce a minimum supported version after the new release is ready. The Android app then prompts operators to update in place, downloads the APK from the pinned release origin, verifies both the file hash and cryptographic APK signing certificate, and hands the verified installer to Android."
+    }), "\n", _jsx(MobileScreenShowcase, {
+      label: "In-app update gate · genuine Android screen",
+      title: "Mandatory update prompts guide operators to install in place while reassuring them that unsynced records remain safe.",
+      columns: 2,
+      screens: [{
+        src: "/projects/baso-kang-gito/update-required-android.png",
+        alt: "Baso Kang Gito Android screen displaying Aplikasi perlu diperbarui with guidance not to uninstall the app and buttons to update or check again",
+        heading: "Required Update Gate",
+        note: "Verifies the APK hash and signing certificate before installing over the existing app."
+      }],
+      caption: "Genuine dark-mode Android capture of the in-app update-required gate."
+    }), "\n", _jsx(_components.h2, {
+      children: "Status"
+    }), "\n", _jsx(_components.p, {
+      children: "Baso Kang Gito is deployed and used in daily family operations across Android phones and tablets, supported by automated backend deployments, verified private APK releases, and regular backup checks. To protect business privacy, no revenue figures, customer counts, or operational metrics are published."
     })]
   });
 }

@@ -6,12 +6,16 @@ import ProjectBody2 from "./project-bodies/project-2";
 import ProjectBody3 from "./project-bodies/project-3";
 import ProjectBody4 from "./project-bodies/project-4";
 import ProjectBody5 from "./project-bodies/project-5";
+import ProjectBody6 from "./project-bodies/project-6";
+import ProjectBody7 from "./project-bodies/project-7";
 
 export const projectBodies: Readonly<Record<string, ComponentType<{ components?: Record<string, unknown> }>>> = {
-  "email-migration": ProjectBody0,
-  "notification-center": ProjectBody1,
-  "padel-price": ProjectBody2,
-  "parcel-flow": ProjectBody3,
-  "portal-hse": ProjectBody4,
-  "tayo": ProjectBody5,
+  "baso-kang-gito": ProjectBody0,
+  "email-migration": ProjectBody1,
+  "notification-center": ProjectBody2,
+  "padel-price": ProjectBody3,
+  "parcel-flow": ProjectBody4,
+  "poros": ProjectBody5,
+  "portal-hse": ProjectBody6,
+  "tayo": ProjectBody7,
 };
