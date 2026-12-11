@@ -1,39 +1,57 @@
 import type { SkillCategory } from "@/lib/types";
 
 /**
- * Only list things you genuinely work with. Delete any category you do not
- * need; the section renders whatever is in this array, and an empty array
- * hides the section entirely.
+ * Portfolio skill catalog. Delete any category you do not need; the section
+ * renders whatever is in this array, and an empty array hides it entirely.
  *
- * Everything below is taken from your CV. The Frontend row is the one gap —
- * your CV says "full-stack" but never names a frontend framework, so fill it
- * in yourself rather than have it guessed.
+ * The resume uses its own selective subset (`resumeSkills` in `content/resume.ts`)
+ * so the CV stays focused while the portfolio shows the broader verified stack.
  */
 export const skills: SkillCategory[] = [
   {
-    title: "Backend",
-    description: "Where most of my work happens",
-    items: ["Node.js", "Express", "Go", "Laravel", "CodeIgniter"],
-  },
-  {
-    title: "Frontend",
-    items: ["Nuxt.js", "Next.js"],
-  },
-  {
-    title: "Data",
-    items: ["MySQL", "PostgreSQL", "SSMS"],
-  },
-  {
-    title: "Infrastructure",
-    description: "Containers, pipelines and version control",
-    items: ["Docker", "CI/CD", "Git"],
-  },
-  {
-    title: "Security & QA",
-    items: ["Burp Suite", "OWASP ZAP"],
-  },
-  {
     title: "Languages",
-    items: ["Indonesian", "English"],
+    items: ["TypeScript", "JavaScript", "SQL", "Go", "PHP", "Kotlin"],
+  },
+  {
+    title: "Backend & APIs",
+    description: "Enterprise services, integrations, and queues",
+    items: [
+      "Node.js",
+      "NestJS",
+      "Express",
+      "Fastify",
+      "REST APIs",
+      "Prisma",
+      "Drizzle ORM",
+      "Kysely",
+      "Bull / BullMQ",
+      "CodeIgniter",
+      "Laravel",
+    ],
+  },
+  {
+    title: "Frontend & Mobile",
+    description: "Web interfaces and offline-first Android apps",
+    items: [
+      "React",
+      "Next.js",
+      "Nuxt.js",
+      "Vite",
+      "Tailwind CSS",
+      "Jetpack Compose",
+    ],
+  },
+  {
+    title: "Databases & Caching",
+    items: ["PostgreSQL", "MySQL", "SQL Server", "Redis", "Room (SQLite)"],
+  },
+  {
+    title: "Infrastructure & DevOps",
+    description: "Containers, pipelines, and version control",
+    items: ["Docker", "Docker Compose", "CI/CD", "GitHub Actions", "Nginx", "Git"],
+  },
+  {
+    title: "Security & Testing",
+    items: ["Burp Suite", "OWASP ZAP", "UAT"],
   },
 ];

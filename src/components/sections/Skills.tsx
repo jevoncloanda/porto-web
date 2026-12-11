@@ -12,7 +12,7 @@ export function Skills() {
       <SectionHeading
         eyebrow="Stack"
         title="Tools I work with"
-        description="Only the technologies listed in the content configuration are shown here."
+        description="Core technologies across enterprise web applications, backend services, databases, and deployment workflows."
       />
 
       <div className="mt-14 border-t border-border">

@@ -12,9 +12,9 @@ export interface SocialEntry {
   href?: string;
 }
 
-/** Strips the scheme so links read as `github.com/you` rather than a full URL. */
+/** Strips the scheme and leading `www.` so links read cleanly. */
 function displayUrl(value: string): string {
-  return value.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return value.replace(/^https?:\/\/(?:www\.)?/, "").replace(/\/$/, "");
 }
 
 /**

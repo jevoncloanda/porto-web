@@ -79,6 +79,24 @@ export interface CertificationEntry {
   year?: string;
 }
 
+export interface ResumeProjectEntry {
+  name: string;
+  context: string;
+  period: string;
+  summary: string;
+  highlights: string[];
+  technologies: string[];
+  /** Public case study URL on the portfolio. */
+  caseStudyUrl: string;
+  /** Optional public repository URL. */
+  repoUrl?: string;
+}
+
+export interface SpokenLanguageEntry {
+  language: string;
+  proficiency: string;
+}
+
 /* --------------------------------- Projects --------------------------------- */
 
 export const PROJECT_TYPES = [

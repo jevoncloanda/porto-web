@@ -11,16 +11,16 @@ import type { Profile } from "@/lib/types";
  */
 export const profile: Profile = {
   name: "Jevon Christopher Loanda",
-  title: "Full Stack Developer",
-  location: "Bogor, Indonesia",
+  title: "Full-Stack Software Engineer",
+  location: "Greater Jakarta, Indonesia",
   email: "jevon.loanda@gmail.com",
 
   shortBio:
-    "Full Stack Developer building full-stack web applications end to end — from APIs and databases to the containers and pipelines that deploy them.",
+    "Full-Stack Software Engineer building enterprise web applications, backend services, API integrations, and offline-first systems with TypeScript, React, Node.js, NestJS, and PostgreSQL.",
 
   bio: [
-    "I'm a Full Stack Developer at Harita Group, where I build full-stack web applications with CodeIgniter, Node.js, Nuxt.js and MySQL. Before that I worked at Polytron, first as an intern and then as a developer, across Node.js, Go, CodeIgniter and WordPress — building APIs, fixing bugs, and closing the security issues that came out of testing.",
-    "I care about the parts of the job that outlast a single feature: introducing Git to a team that didn't have it, containerising applications with Docker so environments stop drifting, and wiring up CI/CD so deploys stay boring. I graduated in Computer Science from Bina Nusantara University in 2025, and I'm still excited to learn and grow as a developer.",
+    "I'm a Full-Stack Software Engineer currently working as a Full Stack Developer at Harita Group, where I develop and maintain enterprise web applications, ERP-style workflows, backend services, and system integrations across TypeScript, React, Node.js, NestJS, Express, PHP/CodeIgniter, PostgreSQL, SQL Server, and MySQL. Previously at Polytron — first as an intern and then full-time — I worked across Node.js, Go, CodeIgniter, and WordPress, building chatbot APIs, resolving defects, and closing security findings.",
+    "I focus on translating business requirements into dependable software and strengthening the engineering practices behind it: workflow automation, authentication and authorization, relational database design, offline-first architecture, and legacy system modernization with Git, Docker, and automated CI/CD pipelines. I graduated with a Bachelor's degree in Computer Science from BINUS University in 2025.",
   ],
 
   // Replace the file at public/profile/portrait.png with your own photo and
@@ -38,7 +38,7 @@ export const profile: Profile = {
   links: {
     website: "https://jevoncl.com",
     github: "https://github.com/jevoncloanda",
-    linkedin: "https://linkedin.com/in/jevoncl",
+    linkedin: "https://www.linkedin.com/in/jevoncl",
   },
 };
 
