@@ -120,7 +120,7 @@ export const education: EducationEntry[] = [
 
 export const spokenLanguages: SpokenLanguageEntry[] = [
   { language: "Indonesian", proficiency: "Native" },
-  { language: "English", proficiency: "Conversational" },
+  { language: "English", proficiency: "Professional Working" },
 ];
 
 /** Omitted from the CV to keep focus on software engineering experience. */

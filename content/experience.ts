@@ -16,13 +16,13 @@ export const experience: ExperienceEntry[] = [
     description:
       "Developing and maintaining internal enterprise applications, ERP systems, shared backend services, and legacy deployment workflows.",
     achievements: [
-      "Developed and maintained modules in HMS, a multi-company ERP-style application supporting procurement, inventory management, material requests, financial approvals, and ongoing reliability improvements",
+      "Developed and maintained 3 HMS ERP deployments serving 830+ users across 8 business units, supporting procurement, inventory management, material requests, financial approvals, and ongoing reliability improvements",
       "Implemented HMS enterprise integrations, including external inventory synchronization and approval workflows, while maintaining legacy CodeIgniter codebases and Microsoft SQL Server databases",
-      "Designed and built a production Notification Center gateway for Email and Telegram delivery, extended with two-step verified Telegram approvals and callback reconciliation",
-      "Architected and built Nexus, a multi-system approval platform and versioned integration protocol with signed employee assertions and encrypted credentials, completed and verified locally ahead of pilot system onboarding",
+      "Designed and built a production Notification Center gateway delivering 140k+ Email and Telegram notifications per month, extended with two-step verified Telegram approvals and callback reconciliation",
+      "Architected and built Nexus, a multi-system approval platform and versioned integration protocol with signed employee assertions and encrypted credentials, completed and verified for pilot system onboarding",
       "Defined operator workflows and safety requirements for a production Email Migration tool across MySQL/MariaDB, SQL Server, and PostgreSQL with previews, conflict checks, audit trails, and dry-run recovery",
       "Contributed incident, investigation, governance, inspection, hazard, action management, and insights modules to a team-built production Portal HSE platform",
-      "Modernized legacy systems with Git version control, Docker containerization, and automated CI/CD pipelines to standardize environments and streamline deployments",
+      "Replaced manual server deployments on legacy systems with Git version control, standardized Docker containers, and automated CI/CD pipelines",
     ],
     technologies: [
       "TypeScript",
@@ -70,6 +70,7 @@ export const experience: ExperienceEntry[] = [
     description:
       "Assisted in developing and maintaining web applications using Node.js (Express), Go, CodeIgniter, WordPress, MySQL, and Docker.",
     achievements: [
+      "Built and maintained backend APIs and web application modules across Node.js, Go, and CodeIgniter services",
       "Investigated and resolved application defects",
     ],
     technologies: [
